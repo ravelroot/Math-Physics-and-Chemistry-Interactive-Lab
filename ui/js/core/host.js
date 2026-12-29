@@ -1,0 +1,27 @@
+const native = window.chrome?.webview;
+const PATIENCE = 700;
+
+export async function fillScreen() {
+  if (!native) return;
+  const resized = new Promise((done) => window.addEventListener("resize", done, { once: true }));
+  native.postMessage("janela-cheia");
+  if (window.innerWidth >= window.screen.availWidth - 2) return;
+  await Promise.race([resized, new Promise((done) => setTimeout(done, PATIENCE))]);
+}
+
+export function leaveFullscreen() {
+  native?.postMessage("tela-cheia-sair");
+}
+
+export async function toggleFullscreen() {
+  if (native) {
+    native.postMessage("tela-cheia");
+    return;
+  }
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    document.documentElement.dataset.tela = "indisponivel";
+  }
+}

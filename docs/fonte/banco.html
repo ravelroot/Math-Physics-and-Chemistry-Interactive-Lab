@@ -1,0 +1,188 @@
+<h1>Situação atual e proposta</h1>
+<p class="abertura">A versão {{versao}} do Eixo não precisa de banco de dados. Este documento registra o que ela guarda e propõe a arquitetura para quando o projeto crescer: vários alunos, turmas, conteúdo editado por outras pessoas e progresso em mais de um aparelho.</p>
+<h2>O que existe hoje</h2>
+<p>As aulas são arquivos de texto em <code>ui/js/content</code>. O programa carrega um índice pequeno na abertura e busca cada aula quando alguém a abre. No armazenamento local do navegador ou do WebView2 ficam três chaves:</p>
+<table><thead><tr><th>Chave</th><th>Conteúdo</th></tr></thead><tbody>
+<tr><td><code>eixo.estudados</code></td><td>Lista dos tópicos marcados como estudados</td></tr>
+<tr><td><code>eixo.respostas</code></td><td>Exercícios marcados como certos ou errados</td></tr>
+<tr><td><code>eixo.lugar</code></td><td>Última matéria, nível e módulo abertos</td></tr>
+</tbody></table>
+<h2>Quando adotar o banco</h2>
+<table><thead><tr><th>Necessidade</th><th>Arquivos e armazenamento local</th><th>Banco</th></tr></thead><tbody>
+<tr><td>Uma pessoa, um aparelho</td><td>Resolve</td><td>Desnecessário</td></tr>
+<tr><td>Vários perfis no mesmo computador</td><td>Difícil</td><td>Recomendado</td></tr>
+<tr><td>Histórico de tentativas e gráficos de evolução</td><td>Só o último resultado</td><td>Recomendado</td></tr>
+<tr><td>Busca dentro do texto das aulas</td><td>Só nos títulos</td><td>Recomendado</td></tr>
+<tr><td>Conteúdo editado fora do código</td><td>Não atende</td><td>Necessário</td></tr>
+<tr><td>Progresso em vários aparelhos, turmas e professores</td><td>Não atende</td><td>Necessário, em servidor</td></tr>
+</tbody></table>
+<div class="aviso"><b>Recomendação.</b> Fique como está enquanto só a primeira linha for verdade. O próximo passo é o SQLite descrito aqui, no próprio computador. Só depois um servidor com PostgreSQL.</div>
+<h2>Escolha do SQLite</h2>
+<ul>
+<li>Um arquivo local, sem serviço para instalar nem porta aberta.</li>
+<li>Funciona em Go puro, então o executável continua único e sem CGO.</li>
+<li>Traz busca por texto (<code>FTS5</code>) que ignora acentos.</li>
+<li>As regras ficam no próprio banco, com tabelas <code>STRICT</code>, chaves estrangeiras e <code>CHECK</code>.</li>
+</ul>
+
+<h1>Modelo de dados</h1>
+<p class="abertura">São dois grupos separados. O <b>conteúdo</b> vem do projeto e é igual para todos. As <b>pessoas</b> têm progresso, tentativas e anotações, que só apontam para o conteúdo.</p>
+<h2>Diagrama do conteúdo</h2>
+<div class="diagrama">{{diagrama_conteudo}}</div>
+<h2>Diagrama das pessoas</h2>
+<div class="diagrama">{{diagrama_pessoas}}</div>
+<h2>Decisões</h2>
+<table><thead><tr><th>Decisão</th><th>Motivo</th></tr></thead><tbody>
+<tr><td>Identificador do conteúdo legível</td><td><code>fisica/ondas/efeito-doppler</code> é o mesmo endereço usado na tela. Não muda quando o conteúdo é recarregado, e o progresso continua valendo</td></tr>
+<tr><td>Conteúdo e pessoas separados</td><td>Uma versão nova das aulas pode ser instalada sem tocar no progresso de ninguém</td></tr>
+<tr><td>Figura guardada como texto</td><td>O motor já lê a figura em texto. O banco não precisa conhecer cada desenho</td></tr>
+<tr><td>Uma linha por tentativa</td><td>O armazenamento local guarda só o último resultado. Com todas as tentativas, dá para mostrar a evolução e escolher o que revisar</td></tr>
+<tr><td>Chaves compostas com <code>WITHOUT ROWID</code></td><td>Fórmulas, figuras, passos e progresso são sempre lidos junto com o dono. Assim ficam juntos no disco</td></tr>
+<tr><td>Identificador UUIDv7 para pessoas e tentativas</td><td>É gerado no computador, segue a ordem de criação e não colide se os dados forem para um servidor</td></tr>
+<tr><td>Sem e-mail, nome completo ou data de nascimento</td><td>O aplicativo local só precisa de um apelido. O que não é guardado não vaza</td></tr>
+<tr><td>Datas em milissegundos UTC</td><td>Um formato só, fácil de ordenar e de converter</td></tr>
+</tbody></table>
+<h2>Arquivo do esquema</h2>
+<p>O SQL completo está em <code>docs/banco/esquema.sql</code>. As tabelas deste documento são geradas a partir dele. O teste <code>tests/banco_test.py</code> carrega os {{total_modulos}} módulos num banco real e confere as regras.</p>
+
+<h1>Tabelas do conteúdo</h1>
+<h2>areas</h2>
+<p>As cinco matérias.</p>
+<dl data-tabela="areas"><dt>id</dt><dd>Identificador, como <code>matematica</code></dd><dt>position</dt><dd>Ordem na tela</dd><dt>name</dt><dd>Nome completo</dd><dt>short_name</dt><dd>Nome curto, usado nos botões</dd><dt>lead</dt><dd>Frase de apresentação</dd></dl>
+<h2>modules</h2>
+<p>Os módulos de cada matéria.</p>
+<dl data-tabela="modules"><dt>id</dt><dd>Matéria e módulo, como <code>fisica/ondas</code></dd><dt>area_id</dt><dd>Matéria</dd><dt>position</dt><dd>Ordem dentro da matéria</dd><dt>level</dt><dd><code>basico</code>, <code>intermediario</code> ou <code>avancado</code></dd><dt>title</dt><dd>Nome mostrado</dd><dt>lead</dt><dd>Frase de abertura</dd></dl>
+<h2>topics</h2>
+<p>Os tópicos de cada módulo, com o texto da explicação.</p>
+<dl data-tabela="topics"><dt>id</dt><dd>Endereço completo do tópico</dd><dt>module_id</dt><dd>Módulo</dd><dt>position</dt><dd>Ordem dentro do módulo</dd><dt>title</dt><dd>Nome mostrado</dd><dt>body</dt><dd>Explicação, com destaque e fórmulas no texto</dd><dt>everyday</dt><dd>Uso na prática. Vazio quando não há</dd></dl>
+<h2>formulas</h2>
+<dl data-tabela="formulas"><dt>topic_id</dt><dd>Tópico</dd><dt>position</dt><dd>Ordem</dd><dt>tex</dt><dd>Fórmula em LaTeX</dd></dl>
+<h2>figures</h2>
+<dl data-tabela="figures"><dt>topic_id</dt><dd>Tópico</dd><dt>position</dt><dd>Ordem</dd><dt>kind</dt><dd><code>plane</code>, <code>space</code> ou o nome da figura com código próprio</dd><dt>source</dt><dd>Texto da figura ou lista de opções</dd></dl>
+<h2>calculators</h2>
+<dl data-tabela="calculators"><dt>topic_id</dt><dd>Tópico</dd><dt>position</dt><dd>Ordem</dd><dt>title</dt><dd>Nome da calculadora</dd><dt>definition</dt><dd>Campos, limites e contas, em JSON válido</dd></dl>
+<h2>exercises</h2>
+<dl data-tabela="exercises"><dt>id</dt><dd>Tópico e número do exercício</dd><dt>topic_id</dt><dd>Tópico</dd><dt>position</dt><dd>Ordem</dd><dt>question</dt><dd>Enunciado</dd><dt>answer</dt><dd>Resposta final</dd></dl>
+<h2>exercise_steps</h2>
+<dl data-tabela="exercise_steps"><dt>exercise_id</dt><dd>Exercício</dd><dt>position</dt><dd>Ordem do passo</dd><dt>words</dt><dd>O que é feito no passo</dd><dt>tex</dt><dd>Conta do passo, em LaTeX. Pode faltar</dd></dl>
+<h2>scenes</h2>
+<p>As simulações do laboratório.</p>
+<dl data-tabela="scenes"><dt>id</dt><dd>Identificador usado no endereço da tela</dd><dt>module_id</dt><dd>Aula ligada à simulação. O banco não deixa apagar um módulo que ainda tem simulação</dd><dt>position</dt><dd>Ordem na lista</dd><dt>name</dt><dd>Nome mostrado</dd><dt>note</dt><dd>Frase curta de explicação</dd><dt>kind</dt><dd><code>cena</code> é descrita em texto. <code>simulacao</code> tem código próprio</dd><dt>source</dt><dd>Texto da cena ou nome da simulação</dd></dl>
+<h2>content_releases</h2>
+<p>Quais versões do conteúdo já foram instaladas.</p>
+<dl data-tabela="content_releases"><dt>version</dt><dd>Versão, como <code>1.0.0</code></dd><dt>sha256</dt><dd>Código de conferência do pacote</dd><dt>installed_at</dt><dd>Quando foi instalada</dd></dl>
+
+<h1>Tabelas das pessoas</h1>
+<h2>profiles</h2>
+<p>Um perfil por pessoa que usa o computador.</p>
+<dl data-tabela="profiles"><dt>id</dt><dd>UUIDv7</dd><dt>nickname</dt><dd>Apelido, de 1 a 40 letras. Não é preciso o nome verdadeiro</dd><dt>created_at</dt><dd>Criação</dd><dt>updated_at</dt><dd>Última mudança. Nunca antes da criação</dd></dl>
+<h2>topic_progress</h2>
+<dl data-tabela="topic_progress"><dt>profile_id</dt><dd>Perfil</dd><dt>topic_id</dt><dd>Tópico estudado</dd><dt>studied_at</dt><dd>Quando foi marcado</dd></dl>
+<h2>attempts</h2>
+<p>Cada vez que um exercício é marcado como certo ou errado.</p>
+<dl data-tabela="attempts"><dt>id</dt><dd>UUIDv7</dd><dt>profile_id</dt><dd>Perfil</dd><dt>exercise_id</dt><dd>Exercício</dd><dt>correct</dt><dd>1 para acertei, 0 para errei</dd><dt>answered_at</dt><dd>Quando</dd></dl>
+<h2>bookmarks</h2>
+<p>Tópicos guardados para rever, com anotação.</p>
+<dl data-tabela="bookmarks"><dt>profile_id</dt><dd>Perfil</dd><dt>topic_id</dt><dd>Tópico</dd><dt>note</dt><dd>Anotação pessoal, até 2.000 letras</dd><dt>created_at</dt><dd>Quando foi guardado</dd></dl>
+<h2>settings</h2>
+<dl data-tabela="settings"><dt>profile_id</dt><dd>Perfil</dd><dt>key</dt><dd>Nome do ajuste, como <code>velocidade</code></dd><dt>value</dt><dd>Valor em JSON válido</dd></dl>
+<h2>schema_migrations</h2>
+<dl data-tabela="schema_migrations"><dt>version</dt><dd>Número da migração</dd><dt>applied_at</dt><dd>Quando foi aplicada</dd></dl>
+
+<h1>Consultas e volume</h1>
+<h2>Listar os módulos de um nível com o progresso</h2>
+<pre><code>SELECT m.id, m.title, count(t.id) AS topicos, count(p.topic_id) AS estudados
+  FROM modules m
+  JOIN topics t ON t.module_id = m.id
+  LEFT JOIN topic_progress p ON p.topic_id = t.id AND p.profile_id = :perfil
+ WHERE m.area_id = :materia AND m.level = :nivel
+ GROUP BY m.id
+ ORDER BY m.position;</code></pre>
+<h2>Buscar no texto das aulas</h2>
+<pre><code>SELECT topic_id, title, snippet(topic_search, 2, '', '', '…', 12) AS trecho
+  FROM topic_search
+ WHERE topic_search MATCH :palavras
+ ORDER BY rank
+ LIMIT 40;</code></pre>
+<p>A tabela virtual <code>topic_search</code> é mantida por três gatilhos: quando um tópico entra, muda ou sai. Ela ignora acentos, então <code>pitagoras</code> acha <code>Pitágoras</code>.</p>
+<h2>Escolher o que revisar</h2>
+<pre><code>SELECT exercise_id
+  FROM (SELECT exercise_id, correct,
+               row_number() OVER (PARTITION BY exercise_id ORDER BY answered_at DESC) AS ordem
+          FROM attempts
+         WHERE profile_id = :perfil)
+ WHERE ordem = 1 AND correct = 0
+ LIMIT 20;</code></pre>
+<h2>Registrar uma tentativa</h2>
+<pre><code>INSERT INTO attempts (id, profile_id, exercise_id, correct, answered_at)
+VALUES (:id, :perfil, :exercicio, :certo, :agora);</code></pre>
+<p>Use sempre parâmetros nas consultas, nunca texto montado.</p>
+<h2>Índices</h2>
+<table class="caminhos"><thead><tr><th>Índice</th><th>Serve para</th></tr></thead><tbody>
+<tr><td><code>modules_level</code></td><td>Lista de módulos por matéria e nível, já em ordem</td></tr>
+<tr><td><code>attempts_recent</code></td><td>Últimas tentativas de um perfil</td></tr>
+<tr><td><code>attempts_exercise</code></td><td>Último resultado de um exercício</td></tr>
+<tr><td><code>progress_topic</code>, <code>bookmarks_topic</code>, <code>scenes_module</code></td><td>Conferir as chaves estrangeiras sem percorrer a tabela inteira</td></tr>
+</tbody></table>
+<p>Os testes conferem, no plano da consulta, que os três primeiros são usados e que nada é ordenado na memória.</p>
+<h2>Volume esperado</h2>
+<p>Todo o conteúdo ocupa perto de {{tamanho_banco}} MB. Uma pessoa que faz 50 exercícios por dia durante um ano gera 18 mil tentativas, perto de 4 MB com os índices.</p>
+
+<h1>Como implantar</h1>
+<h2>Onde entra no código</h2>
+<table class="caminhos"><thead><tr><th>Peça</th><th>Papel</th></tr></thead><tbody>
+<tr><td><code>internal/store</code></td><td>Abre o arquivo, aplica as migrações e oferece poucas funções: perfis, progresso, tentativas e busca</td></tr>
+<tr><td><code>internal/shell</code></td><td>Recebe mensagens com um nome de ação de uma lista fixa e devolve a resposta em JSON</td></tr>
+<tr><td><code>ui/js/core/progress.js</code></td><td>Continua com as mesmas funções para as telas. No aplicativo fala com o Go, e no navegador usa o armazenamento local</td></tr>
+<tr><td><code>scripts/exportar-conteudo.mjs</code></td><td>Já existe. Lê todas as aulas e entrega o conteúdo em JSON para a carga</td></tr>
+</tbody></table>
+<p>As telas não mudam, porque só conhecem <code>progress.js</code>.</p>
+<h2>Configuração da conexão</h2>
+<pre><code>PRAGMA journal_mode = WAL;
+PRAGMA synchronous = NORMAL;
+PRAGMA foreign_keys = ON;
+PRAGMA busy_timeout = 5000;
+PRAGMA trusted_schema = OFF;</code></pre>
+<p>Arquivo sugerido: <code>%LOCALAPPDATA%\Eixo\eixo.db</code>.</p>
+<h2>Primeira carga</h2>
+<ol>
+<li>A primeira migração cria as tabelas, os gatilhos e os índices.</li>
+<li>O conteúdo entra numa única transação, a partir do JSON exportado. Se algo falhar, nada fica pela metade.</li>
+<li>O progresso do armazenamento local vira o perfil <b>Principal</b>. Cada resposta guardada vira uma tentativa com a data da migração.</li>
+</ol>
+<h2>Trocar a versão do conteúdo</h2>
+<ol>
+<li>Compare a versão do pacote com <code>content_releases</code>. Se for a mesma, não faça nada.</li>
+<li>Numa transação, atualize os registros que mudaram com <code>INSERT … ON CONFLICT (id) DO UPDATE</code>.</li>
+<li>Não apague tópicos nem exercícios que já têm progresso: isso apagaria o histórico. Tire-os da lista e apague só quando ninguém os usou.</li>
+<li>Registre a versão em <code>content_releases</code>.</li>
+</ol>
+<h2>Cópia de segurança</h2>
+<pre><code>VACUUM INTO 'eixo-copia.db';</code></pre>
+<p>O comando gera um arquivo inteiro e consistente, mesmo com o programa aberto.</p>
+
+<h1>Levar para um servidor</h1>
+<p class="abertura">Turmas, professores e progresso em vários aparelhos pedem um servidor. O modelo é o mesmo, com o PostgreSQL no lugar do SQLite.</p>
+<h2>O que muda</h2>
+<table><thead><tr><th>No SQLite</th><th>No PostgreSQL</th></tr></thead><tbody>
+<tr><td><code>TEXT</code> com UUID</td><td><code>uuid</code></td></tr>
+<tr><td><code>INTEGER</code> com data</td><td><code>timestamptz</code></td></tr>
+<tr><td><code>TEXT</code> com JSON</td><td><code>jsonb</code></td></tr>
+<tr><td><code>FTS5</code></td><td><code>tsvector</code> em português, com <code>unaccent</code> e índice GIN</td></tr>
+<tr><td>Um arquivo por computador</td><td>Um banco, com segurança por linha (<code>ROW LEVEL SECURITY</code>)</td></tr>
+</tbody></table>
+<h2>Tabelas novas</h2>
+<table class="caminhos"><thead><tr><th>Tabela</th><th>Papel</th></tr></thead><tbody>
+<tr><td><code>accounts</code></td><td>Acesso por provedor externo com OpenID Connect. Nenhuma senha é guardada</td></tr>
+<tr><td><code>classes</code></td><td>Turmas, com um código de convite</td></tr>
+<tr><td><code>class_members</code></td><td>Quem está em cada turma e com qual papel: professor ou aluno</td></tr>
+<tr><td><code>assignments</code></td><td>Tópicos e exercícios pedidos para a turma, com prazo</td></tr>
+</tbody></table>
+<h2>Cuidados</h2>
+<ul>
+<li>Cada pessoa só lê o próprio progresso. O professor lê só o das turmas dele.</li>
+<li>O conteúdo é público e pode ficar em cache. O progresso nunca.</li>
+<li>Limite de pedidos por conta e por endereço, validação de cada entrada e registro sem dados pessoais.</li>
+<li>Muitos usuários serão menores de idade. Guarde o mínimo, peça autorização do responsável quando a lei exigir e ofereça a exclusão completa da conta.</li>
+<li>Com muitas tentativas, divida <code>attempts</code> por mês e mantenha um resumo por pessoa e tópico.</li>
+</ul>

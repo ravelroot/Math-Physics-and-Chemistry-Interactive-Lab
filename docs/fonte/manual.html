@@ -1,0 +1,292 @@
+<h1>Visão geral</h1>
+<p class="abertura">O Eixo é um aplicativo para Windows e para o navegador que ensina Matemática, Geometria, Física, Química e onde tudo isso é usado: programação, modelos 3D e máquinas. Cada tópico tem uma animação para dar play, uma explicação curta e um exercício resolvido passo a passo.</p>
+<h2>Para que serve</h2>
+<p>Livro mostra a fórmula parada. Vídeo mostra o movimento, mas não deixa mexer. O Eixo junta os dois: você dá play, muda os números e vê a figura responder na hora.</p>
+<h2>O que o Eixo faz</h2>
+<ul>
+<li><b>{{total_modulos}} módulos e {{total_topicos}} tópicos</b> em cinco matérias e três níveis, do básico ao avançado.</li>
+<li><b>Animação com play em todo tópico</b>, com pausa, linha do tempo, velocidade e ajustes.</li>
+<li><b>{{total_exercicios}} exercícios resolvidos</b>, abertos um passo de cada vez.</li>
+<li><b>{{total_calculadoras}} calculadoras</b> para usar com os seus números.</li>
+<li><b>Laboratório com {{total_simulacoes}} simulações em 3D</b>, dez delas calculadas em tempo real.</li>
+<li><b>Busca</b> por qualquer assunto, sem depender de acentos.</li>
+<li><b>Progresso</b> guardado no seu computador.</li>
+<li>Funciona sem internet, sem conta e sem anúncios.</li>
+</ul>
+<h2>O conteúdo em números</h2>
+{{resumo}}
+<h2>Ferramentas usadas</h2>
+<table><thead><tr><th>Ferramenta</th><th>Versão</th><th>Papel no projeto</th></tr></thead><tbody>
+<tr><td>Go</td><td>1.26 ou mais recente</td><td>Janela do Windows e entrega dos arquivos. Gera um único executável</td></tr>
+<tr><td>Microsoft Edge WebView2</td><td>Evergreen</td><td>Mostra a interface. Já vem no Windows 11 e na maioria dos Windows 10</td></tr>
+<tr><td>go-webview2</td><td>1.0.23</td><td>Liga o Go ao WebView2</td></tr>
+<tr><td>JavaScript</td><td>módulos ES, sem framework</td><td>Interface, contas, figuras e simulações</td></tr>
+<tr><td>Canvas 2D e WebGL2</td><td>padrão da web</td><td>Figuras das aulas e cenas do laboratório</td></tr>
+<tr><td>KaTeX</td><td>0.19.4</td><td>Fórmulas matemáticas</td></tr>
+<tr><td>Node.js, Python e Playwright</td><td>só no desenvolvimento</td><td>Testes, telas da documentação e PDFs</td></tr>
+</tbody></table>
+<h2>Identidade visual</h2>
+<p>O nome vem do eixo que dá referência a um gráfico, a uma rotação e a uma máquina. O símbolo é um ponto no plano, com as duas linhas que dizem onde ele está. A interface é preta para deixar a figura em primeiro plano, com branco para o texto e cor só dentro das figuras.</p>
+<table><thead><tr><th>Cor</th><th>Uso</th></tr></thead><tbody>
+<tr><td><span class="cor" style="background:#000"></span><code>#000000</code></td><td>Fundo das telas</td></tr>
+<tr><td><span class="cor" style="background:#1B191E"></span><code>#1B191E</code></td><td>Fundo das figuras e das calculadoras</td></tr>
+<tr><td><span class="cor" style="background:#4A464E"></span><code>#4A464E</code></td><td>Divisórias e bordas</td></tr>
+<tr><td><span class="cor" style="background:#BDB8C0"></span><code>#BDB8C0</code></td><td>Textos de apoio</td></tr>
+<tr><td><span class="cor" style="background:#fff"></span><code>#FFFFFF</code></td><td>Texto, marca e botões principais</td></tr>
+<tr><td><span class="cor" style="background:#2FA9C4"></span><code>#2FA9C4</code> <span class="cor" style="background:#E07B39"></span><code>#E07B39</code> <span class="cor" style="background:#D8488A"></span><code>#D8488A</code> <span class="cor" style="background:#FFC93C"></span><code>#FFC93C</code> <span class="cor" style="background:#6FBF73"></span><code>#6FBF73</code></td><td>Séries, setas e destaques das figuras</td></tr>
+</tbody></table>
+<p>As fontes são Inter nos títulos, Public Sans nos textos e DM Mono nos números. As três são livres e vão dentro do executável.</p>
+
+<h1>Instalar e abrir</h1>
+<p class="abertura">Não há instalador. No Windows, o Eixo é um arquivo só e não pede permissão de administrador. No navegador, basta abrir o endereço do site.</p>
+<h2>Requisitos</h2>
+<table><tbody>
+<tr><td>Sistema</td><td>Windows 10 ou 11 de 64 bits para o aplicativo. No navegador, qualquer sistema com um navegador atual</td></tr>
+<tr><td>Placa de vídeo</td><td>Qualquer uma com WebGL2, incluindo as integradas ao processador. Só o laboratório precisa dela</td></tr>
+<tr><td>WebView2</td><td>Já vem no Windows 11 e na maioria dos Windows 10. Se faltar, o Eixo avisa e diz onde baixar</td></tr>
+<tr><td>Espaço</td><td>Cerca de {{tamanho}} MB para o programa, mais a pasta de dados do WebView2</td></tr>
+<tr><td>Internet</td><td>O aplicativo não usa. A versão do navegador precisa só para carregar a página</td></tr>
+</tbody></table>
+<h2>Primeiro uso no Windows</h2>
+<ol>
+<li>Baixe <code>Eixo-{{versao}}.exe</code> do repositório e abra.</li>
+<li>Se aparecer "O Windows protegeu o computador", clique em <b>Mais informações</b> e em <b>Executar assim mesmo</b>. O aviso aparece porque o executável não tem assinatura digital paga.</li>
+<li>O Eixo carrega e abre no laboratório. Clique em <b>Estudar</b> para escolher a matéria.</li>
+</ol>
+<p>Só uma janela abre por vez. Se você abrir o programa de novo, a janela que já existe vem para a frente.</p>
+<h2>Conferir o arquivo</h2>
+<p>O código SHA-256 está na página da versão, em Releases. No PowerShell:</p>
+<pre><code>Get-FileHash .\Eixo-{{versao}}.exe -Algorithm SHA256</code></pre>
+<h2>Onde ficam os dados</h2>
+<table class="caminhos"><thead><tr><th>Caminho</th><th>Conteúdo</th></tr></thead><tbody>
+<tr><td><code>%LOCALAPPDATA%\Eixo\webview</code></td><td>Dados do WebView2, incluindo o seu progresso</td></tr>
+<tr><td><code>%LOCALAPPDATA%\Eixo\eixo.log</code></td><td>Registro de abertura e de erros. Quando passa de 1 MB, começa outro arquivo na abertura seguinte</td></tr>
+</tbody></table>
+<p>No navegador, o progresso fica no armazenamento local daquele navegador e não passa para outro aparelho.</p>
+<h2>Remover</h2>
+<p>Feche o Eixo, apague o executável e a pasta <code>%LOCALAPPDATA%\Eixo</code>. Nada fica no registro do Windows.</p>
+<h2>Compilar a partir do código</h2>
+<p>É preciso ter o Go 1.26 ou mais recente. O Node.js 22 é opcional e roda os testes do conteúdo. No PowerShell, na raiz do projeto:</p>
+<pre><code>.\scripts\compilar.ps1</code></pre>
+<p>O script roda os testes e gera <code>dist\Eixo-{{versao}}.exe</code> com o código SHA-256. Durante o desenvolvimento, dá para ver a interface sem compilar o aplicativo:</p>
+<pre><code>go run ./cmd/preview</code></pre>
+
+<h1>Guia das telas</h1>
+<p class="abertura">São três partes: <b>Laboratório</b>, <b>Estudar</b> e <b>Exercícios</b>. Os botões ficam sempre no alto.</p>
+<h2>Abertura</h2>
+<figure><img src="/docs/images/abertura.png" alt="Tela preta com a marca no centro e uma linha fina embaixo"><figcaption>A linha mostra o carregamento de verdade: fontes, cena e primeira tela.</figcaption></figure>
+<p>No aplicativo, a janela já abre maximizada. Para a tela cheia sem bordas, aperte <b>F11</b> ou use o botão no canto superior direito.</p>
+<h2>Escolher a matéria</h2>
+<figure><img src="/docs/images/materias.png" alt="Cinco matérias lado a lado, os três níveis e a lista de módulos"><figcaption>Um clique troca a matéria, outro troca o nível. Os módulos aparecem embaixo.</figcaption></figure>
+<ol>
+<li>Clique na matéria. A figura e a cor mostram qual está escolhida.</li>
+<li>Escolha <b>Básico</b>, <b>Intermediário</b> ou <b>Avançado</b>.</li>
+<li>Clique no módulo. Os tópicos já estudados aparecem contados.</li>
+</ol>
+<p>O botão <b>Continuar em…</b> leva de volta ao último módulo aberto.</p>
+<h2>Uma aula</h2>
+<figure><img src="/docs/images/figura-derivada.png" alt="Tópico sobre derivada, com a figura, o botão de play e a linha do tempo"><figcaption>À esquerda, os tópicos do módulo. No centro, a figura com o play.</figcaption></figure>
+<p>Cada tópico segue a mesma ordem: figura, explicação curta, fórmula, um uso na prática, calculadora quando faz sentido e exercício resolvido. No fim, <b>Marcar como estudado</b> guarda o progresso.</p>
+<h2>As figuras</h2>
+<table><thead><tr><th>Controle</th><th>O que faz</th></tr></thead><tbody>
+<tr><td>Play</td><td>Inicia e pausa a animação. O botão no meio da figura também começa</td></tr>
+<tr><td>Linha do tempo</td><td>Vai para qualquer momento</td></tr>
+<tr><td>1×</td><td>Muda a velocidade</td></tr>
+<tr><td>Ajustes</td><td>Mudam os números da figura e pausam a animação</td></tr>
+<tr><td>Arrastar</td><td>Gira as figuras em 3D e move os pontos marcados nas figuras planas</td></tr>
+</tbody></table>
+<p>A frase embaixo da figura explica o que está acontecendo com os números daquele momento. Só a figura que está na tela se move, para não gastar o computador à toa.</p>
+<div class="lado"><figure><img src="/docs/images/figura-quimica.png" alt="Tabela periódica interativa"><figcaption>A tabela periódica mostra os dados de cada elemento.</figcaption></figure><figure><img src="/docs/images/figura-maquinas.png" alt="Engrenagem planetária animada"><figcaption>Engrenagem planetária, na matéria Aplicada.</figcaption></figure></div>
+<h2>Calculadoras</h2>
+<figure><img src="/docs/images/calculadora.png" alt="Calculadora de relatividade com três campos e três resultados"><figcaption>O resultado muda enquanto você digita.</figcaption></figure>
+<p>Um valor fora do limite deixa o campo marcado e mostra a faixa aceita. O último resultado certo continua na tela.</p>
+<h2>Exercícios</h2>
+<figure><img src="/docs/images/exercicio.png" alt="Página de exercícios com filtros e a solução aberta"><figcaption>Todos os exercícios, um de cada vez.</figcaption></figure>
+<ul>
+<li>Filtre por matéria, nível e módulo.</li>
+<li><b>Ver o primeiro passo</b> abre a solução aos poucos. <b>Ver tudo</b> abre de uma vez.</li>
+<li>No fim, marque <b>Acertei</b> ou <b>Errei</b>. O filtro <b>Errei</b> traz de volta só os que faltam.</li>
+<li><b>Sortear</b> escolhe um exercício ao acaso.</li>
+<li><b>Zerar o progresso</b> pede confirmação antes de apagar.</li>
+</ul>
+<h2>Laboratório</h2>
+<figure><img src="/docs/images/simulacoes.png" alt="Lista de simulações à esquerda e um toro em 3D"><figcaption>O botão <b>Simulações</b> abre a lista, separada por matéria.</figcaption></figure>
+<p>Arraste para girar e use a roda para aproximar. A cena gira sozinha quando ninguém mexe. <b>Estudar este assunto</b> abre a aula ligada à simulação, e <b>Esconder tudo</b> deixa só a cena na tela.</p>
+<div class="lado"><figure><img src="/docs/images/robo.png" alt="Braço de robô seguindo uma linha"><figcaption>Braço de robô: os ângulos são recalculados a cada quadro.</figcaption></figure><figure><img src="/docs/images/lorenz.png" alt="Atrator de Lorenz com três cores"><figcaption>Atrator de Lorenz: três começos quase iguais.</figcaption></figure></div>
+<h2>Busca</h2>
+<figure><img src="/docs/images/busca.png" alt="Busca com resultados para onda"><figcaption>Aperte <b>/</b> em qualquer tela.</figcaption></figure>
+<p>A busca procura no título dos tópicos, dos módulos e das simulações, com ou sem acento. As setas escolhem e o Enter abre.</p>
+<h2>Atalhos</h2>
+<table><thead><tr><th>Tecla</th><th>O que faz</th></tr></thead><tbody>
+<tr><td>/ ou Ctrl + K</td><td>Abre a busca</td></tr>
+<tr><td>Espaço</td><td>Inicia e pausa a simulação do laboratório</td></tr>
+<tr><td>← e →</td><td>Simulação anterior e próxima, ou exercício anterior e próximo</td></tr>
+<tr><td>H</td><td>Esconde e mostra a interface do laboratório</td></tr>
+<tr><td>F11</td><td>Tela cheia</td></tr>
+<tr><td>Esc</td><td>Volta: da aula para a escolha, da escolha para o laboratório, ou sai da tela cheia</td></tr>
+</tbody></table>
+
+<h1>Conteúdo</h1>
+<p class="abertura">A lista completa dos módulos e dos tópicos, na ordem em que aparecem no programa.</p>
+{{modulos}}
+
+<h1>Simulações do laboratório</h1>
+<p class="abertura">As marcadas como "tempo real" calculam a física a cada quadro, sem fórmula pronta para o resultado.</p>
+{{simulacoes}}
+<h2>Como as simulações em tempo real funcionam</h2>
+<table><thead><tr><th>Simulação</th><th>Método</th></tr></thead><tbody>
+<tr><td>Pêndulo duplo e Lorenz</td><td>Runge-Kutta de quarta ordem, com passo fixo de 1/240 de segundo</td></tr>
+<tr><td>Gravidade entre vários corpos</td><td>Salto de sapo (<i>leapfrog</i>), que conserva a energia por muito tempo</td></tr>
+<tr><td>Membrana e calor</td><td>Diferenças finitas numa grade de 65 por 65 pontos</td></tr>
+<tr><td>Gás</td><td>160 moléculas com colisão nas paredes. A pressão mostrada vem da lei do gás ideal</td></tr>
+<tr><td>Tecido</td><td>Integração de Verlet com molas resolvidas por repetição</td></tr>
+<tr><td>Bando de pássaros</td><td>Três regras de vizinhança para cada um dos 130 indivíduos</td></tr>
+<tr><td>Braço de robô</td><td>Cinemática inversa resolvida por trigonometria</td></tr>
+<tr><td>Motor de quatro cilindros</td><td>Biela e manivela com a ordem de ignição 1-3-4-2</td></tr>
+</tbody></table>
+<div class="aviso"><b>Limite.</b> As figuras e as simulações são modelos para ensinar. Algumas usam escala exagerada ou curvas simplificadas, e avisam isso na frase embaixo da figura. Não use o resultado para projetar estruturas, dosar remédios ou tomar decisões de segurança.</div>
+
+<h1>Arquitetura</h1>
+<p class="abertura">O Eixo é uma página web local dentro de uma janela do Windows. Não há servidor nem porta aberta.</p>
+<h2>Visão geral</h2>
+<div class="diagrama"><svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg">
+<g fill="none" stroke="#BDB8C0"><rect x="6" y="16" width="160" height="92"/><rect x="206" y="16" width="160" height="92"/><rect x="406" y="16" width="160" height="92"/><rect x="606" y="16" width="148" height="92"/><rect x="206" y="150" width="160" height="84"/><rect x="406" y="150" width="160" height="84"/></g>
+<g font-size="13" font-weight="600"><text x="18" y="40">Janela em Go</text><text x="218" y="40">Telas</text><text x="418" y="40">Motor</text><text x="618" y="40">Desenho</text><text x="218" y="174">Conteúdo</text><text x="418" y="174">Ciência</text></g>
+<g font-size="11" fill="#4A464E"><text x="18" y="60">WebView2, tela cheia,</text><text x="18" y="76">instância única e</text><text x="18" y="92">arquivos da memória</text><text x="218" y="60">laboratório, estudar,</text><text x="218" y="76">exercícios e busca</text><text x="418" y="60">lê as aulas e as cenas,</text><text x="418" y="76">avalia as contas e</text><text x="418" y="92">controla o play</text><text x="618" y="60">Canvas 2D nas aulas,</text><text x="618" y="76">WebGL2 no laboratório</text><text x="218" y="194">197 aulas em texto,</text><text x="218" y="210">carregadas sob demanda</text><text x="418" y="194">elementos, moléculas,</text><text x="418" y="210">cristais e sólidos</text></g>
+<g stroke="#E0702F" stroke-width="1.4" fill="none"><path d="M166 62H206M366 62H406M566 62H606M286 150V108M366 192H386V84H406M486 150V108"/></g></svg></div>
+<table class="caminhos"><thead><tr><th>Parte</th><th>Responsabilidade</th></tr></thead><tbody>
+<tr><td><code>cmd/eixo</code></td><td>Ponto de entrada, instância única, registro e ícone</td></tr>
+<tr><td><code>cmd/preview</code></td><td>Prévia local da interface, só para desenvolvimento</td></tr>
+<tr><td><code>internal/shell</code></td><td>Janela, WebView2, tela cheia e entrega dos arquivos da memória</td></tr>
+<tr><td><code>internal/platform</code></td><td>Pasta de dados, caixa de aviso e controle de instância</td></tr>
+<tr><td><code>ui/js/core</code></td><td>Elementos da tela, números, abertura, armazenamento e progresso</td></tr>
+<tr><td><code>ui/js/engine</code></td><td>Avaliador de contas, leitor de aulas e de cenas, desenho em 2D, em 3D e com WebGL2</td></tr>
+<tr><td><code>ui/js/figures</code></td><td>Figuras que precisam de código próprio, como a tabela periódica e o fractal</td></tr>
+<tr><td><code>ui/js/science</code></td><td>Dados e geometria: elementos, moléculas, redes cristalinas e sólidos</td></tr>
+<tr><td><code>ui/js/sims</code></td><td>Simulações em tempo real do laboratório</td></tr>
+<tr><td><code>ui/js/content</code></td><td>As aulas, em texto, e a lista de cenas do laboratório</td></tr>
+<tr><td><code>ui/js/views</code></td><td>As telas</td></tr>
+</tbody></table>
+<h2>Decisões principais</h2>
+<table><thead><tr><th>Decisão</th><th>Motivo</th></tr></thead><tbody>
+<tr><td>Aula em texto, e não em código</td><td>Quem escreve uma aula não programa. Um módulo novo é um arquivo de texto e uma linha na lista</td></tr>
+<tr><td>Avaliador de contas próprio</td><td>As figuras, as calculadoras e a conferência dos exercícios usam a mesma linguagem. Ela só conhece números e funções matemáticas, então não alcança o navegador</td></tr>
+<tr><td>Aulas carregadas sob demanda</td><td>A abertura lê só um índice pequeno. Cada módulo é buscado quando alguém o abre, e o programa pode crescer sem ficar lento para abrir</td></tr>
+<tr><td>Canvas 2D nas aulas</td><td>Um navegador aceita poucas telas WebGL ao mesmo tempo. Uma aula tem várias figuras, então elas usam o desenho comum</td></tr>
+<tr><td>WebGL2 só no laboratório</td><td>Uma cena por vez, em tela inteira, com milhares de triângulos</td></tr>
+<tr><td>Sem framework</td><td>Menos dependências para manter e nada para compilar na interface</td></tr>
+</tbody></table>
+<h2>Do texto à figura</h2>
+<ol>
+<li>A tela pede o módulo. O arquivo de texto é importado uma vez só.</li>
+<li>O leitor separa os tópicos, as fórmulas, as figuras e os exercícios.</li>
+<li>Cada figura vira uma lista de desenhos, com as contas já compiladas. Nome desconhecido ou desenho que não existe é recusado aqui, com a posição do erro.</li>
+<li>O play muda o tempo ou o primeiro ajuste. A cada quadro, as contas são refeitas e a figura é redesenhada.</li>
+</ol>
+
+<h1>Escrever uma aula</h1>
+<p class="abertura">Uma aula é um arquivo de texto em <code>ui/js/content/&lt;matéria&gt;/&lt;módulo&gt;.js</code>. A primeira letra da linha diz o que ela é.</p>
+<h2>Marcas da aula</h2>
+<table><thead><tr><th>Começo</th><th>Significado</th></tr></thead><tbody>
+<tr><td><code># Título | nivel</code></td><td>Nome do módulo e nível: <code>basico</code>, <code>intermediario</code> ou <code>avancado</code></td></tr>
+<tr><td><code>&gt; frase</code></td><td>Abertura do módulo</td></tr>
+<tr><td><code>## Tópico</code></td><td>Começa um tópico</td></tr>
+<tr><td>texto comum</td><td>Explicação. Aceita <code>**destaque**</code> e fórmula entre cifrões</td></tr>
+<tr><td><code>~ frase</code></td><td>Uso na prática</td></tr>
+<tr><td><code>$ fórmula</code></td><td>Fórmula em destaque, em LaTeX</td></tr>
+<tr><td><code>@ símbolo | significado</code></td><td>Explica um símbolo da fórmula</td></tr>
+<tr><td><code>% cena</code></td><td>Figura plana</td></tr>
+<tr><td><code>%% cena</code></td><td>Figura em 3D</td></tr>
+<tr><td><code>%= nome | opções</code></td><td>Figura com código próprio</td></tr>
+<tr><td><code>= Título | in … | out …</code></td><td>Calculadora</td></tr>
+<tr><td><code>? enunciado</code></td><td>Exercício</td></tr>
+<tr><td><code>- passo :: conta</code></td><td>Passo da solução</td></tr>
+<tr><td><code>* resposta</code></td><td>Resposta final</td></tr>
+<tr><td><code>! conta = valor</code></td><td>Conferência automática da resposta. Não aparece na tela, mas o teste falha se não bater</td></tr>
+</tbody></table>
+<h2>Marcas da figura</h2>
+<p>Os itens são separados por <code>|</code>, os valores por <code>;</code> e a aparência vem depois de <code>#</code>. Todo valor pode ser uma conta.</p>
+<pre><code>% x -4;4 | y -1;6 | mover a;1;-2;2;0.1;Abertura | curva a*x^2 # azul; grosso | fala Com a = {a|1}</code></pre>
+<table><thead><tr><th>Item</th><th>O que faz</th></tr></thead><tbody>
+<tr><td><code>mover</code></td><td>Cria um ajuste: nome, valor, mínimo, máximo, passo, rótulo e unidade</td></tr>
+<tr><td><code>escolha</code></td><td>Cria botões de opção</td></tr>
+<tr><td><code>tempo</code></td><td>Cria o relógio do play: nome, começo, fim, segundos e <code>vez</code> para não repetir</td></tr>
+<tr><td><code>atos</code></td><td>Divide o play em etapas, cada uma com a sua frase</td></tr>
+<tr><td><code>puxe</code></td><td>Cria um ponto que a pessoa arrasta</td></tr>
+<tr><td><code>var</code></td><td>Guarda uma conta para usar nos outros itens</td></tr>
+<tr><td><code>cada k;1;9 &gt;</code></td><td>Repete o desenho que vem depois</td></tr>
+<tr><td><code>fala</code></td><td>Frase embaixo da figura. <code>{conta|2}</code> mostra o valor com duas casas</td></tr>
+<tr><td><code>curva</code>, <code>param</code>, <code>implicita</code>, <code>edo</code></td><td>Gráfico de função, curva paramétrica, curva implícita e solução de equação diferencial</td></tr>
+<tr><td><code>ponto</code>, <code>seg</code>, <code>seta</code>, <code>poli</code>, <code>circ</code>, <code>ret</code></td><td>Formas planas</td></tr>
+<tr><td><code>sup</code>, <code>graf</code>, <code>tubo</code>, <code>solido</code>, <code>mol</code>, <code>rede</code>, <code>roda</code></td><td>Formas em 3D: superfície, gráfico, tubo, poliedro, molécula, cristal e engrenagem</td></tr>
+</tbody></table>
+<h2>Funções das contas</h2>
+<table><tbody>
+<tr><td>Trigonometria</td><td><code>sin cos tan asin acos atan atan2</code> em radianos e <code>sind cosd tand asind acosd atand</code> em graus</td></tr>
+<tr><td>Potências e logaritmos</td><td><code>exp ln log log2 sqrt cbrt ^</code></td></tr>
+<tr><td>Inteiros e combinações</td><td><code>floor ceil round mod gcd fact comb</code></td></tr>
+<tr><td>Especiais</td><td><code>gamma erf sinh cosh tanh hypot clamp min max abs sign</code></td></tr>
+<tr><td>Repetição e cálculo</td><td><code>sum prod iter integral der root</code></td></tr>
+<tr><td>Decisão e texto</td><td><code>condição ? sim : não</code>, comparações, <code>&amp;&amp; ||</code> e <code>num(valor, casas)</code></td></tr>
+</tbody></table>
+<h2>Publicar o módulo</h2>
+<ol>
+<li>Crie o arquivo de texto na pasta da matéria.</li>
+<li>Ponha o nome dele na lista da matéria, em <code>ui/js/content/areas.js</code>, na posição em que deve aparecer.</li>
+<li>Rode <code>npm run indice</code> para refazer o índice.</li>
+<li>Rode <code>npm test</code>. Para testar só um módulo: <code>MODULO=nome node --test tests/conteudo.test.js</code>.</li>
+</ol>
+
+<h1>Segurança e privacidade</h1>
+<p class="abertura">O Eixo não envia nada para fora. Não há conta, telemetria nem anúncio.</p>
+<table><thead><tr><th>Proteção</th><th>Como funciona</th></tr></thead><tbody>
+<tr><td>Sem porta aberta</td><td>No aplicativo, a interface é entregue da memória direto ao WebView2</td></tr>
+<tr><td>Política de conteúdo</td><td>A página só aceita arquivos do próprio Eixo. Nenhum script, estilo ou imagem de fora é carregado</td></tr>
+<tr><td>Permissões negadas</td><td>Câmera, microfone, localização e outros pedidos são recusados pela janela</td></tr>
+<tr><td>Mensagens fechadas</td><td>A página só consegue pedir à janela três coisas: maximizar, alternar ou sair da tela cheia</td></tr>
+<tr><td>Contas isoladas</td><td>O avaliador não usa <code>eval</code>. Ele tem uma lista fixa de funções e um limite de repetições</td></tr>
+<tr><td>Endereço conferido</td><td>Uma aula só abre pelo endereço se existir no índice. Qualquer outro volta para a tela inicial</td></tr>
+<tr><td>Texto é texto</td><td>Nenhum texto vira HTML</td></tr>
+<tr><td>Progresso conferido</td><td>Dados estragados no armazenamento são ignorados e não impedem a abertura</td></tr>
+<tr><td>Sem privilégio</td><td>O programa roda com as permissões do usuário comum</td></tr>
+</tbody></table>
+
+<h1>Publicar no GitHub Pages</h1>
+<p class="abertura">A mesma interface do aplicativo funciona como site. O envio é automático.</p>
+<ol>
+<li>No repositório, abra <b>Settings</b>, <b>Pages</b>.</li>
+<li>Em <b>Source</b>, escolha <b>GitHub Actions</b>.</li>
+<li>Envie uma mudança para <code>main</code> ou rode o fluxo <b>Site</b> em <b>Actions</b>.</li>
+</ol>
+<p>O fluxo <code>.github/workflows/pages.yml</code> roda os testes, separa a pasta <code>ui</code> sem os arquivos em Go e publica. Se um teste falhar, o site antigo continua no ar.</p>
+
+<h1>Testes</h1>
+<p class="abertura">Toda figura é executada, toda fórmula é desenhada e toda resposta com conta é conferida antes de publicar.</p>
+<table class="caminhos"><thead><tr><th>Comando</th><th>O que confere</th></tr></thead><tbody>
+<tr><td><code>npm test</code></td><td>Cada tópico tem explicação, fórmula, animação e exercício. As fórmulas abrem no KaTeX. As figuras rodam do começo ao fim com todos os ajustes nos limites, sem número quebrado. As respostas batem com a conta. As calculadoras, a tabela periódica, as moléculas, os cristais, as simulações e a busca dão valores conhecidos</td></tr>
+<tr><td><code>go test ./...</code></td><td>Arquivos embutidos, tipos, caminhos proibidos, módulos importados e ausência de endereços externos</td></tr>
+<tr><td><code>python -m unittest tests/interface_test.py</code></td><td>Abre todos os módulos e todas as simulações no navegador, usa o play, os ajustes, os exercícios, as calculadoras e a busca, mede a abertura e as larguras de tela e falha com qualquer erro no console ou pedido externo</td></tr>
+<tr><td><code>python -m unittest tests/banco_test.py</code></td><td>Carrega todo o conteúdo no banco sugerido e confere as regras</td></tr>
+</tbody></table>
+<p>Os testes de interface pedem <code>pip install playwright</code> e <code>playwright install chromium</code>. No GitHub, tudo roda a cada envio, junto com a compilação no Windows e a busca por vulnerabilidades conhecidas.</p>
+
+<h1>Solução de problemas</h1>
+<table><thead><tr><th>Situação</th><th>O que fazer</th></tr></thead><tbody>
+<tr><td>"O Eixo precisa do WebView2"</td><td>Baixe o Evergreen Bootstrapper no site da Microsoft, instale e abra o Eixo de novo</td></tr>
+<tr><td>O laboratório não aparece</td><td>A placa de vídeo está sem WebGL2. O Eixo abre direto em Estudar, que funciona sem ela. Atualize o driver para usar o laboratório</td></tr>
+<tr><td>"O Eixo não abriu"</td><td>Feche e abra de novo. Se continuar, atualize o driver da placa de vídeo</td></tr>
+<tr><td>Quero sair da tela cheia ou fechar</td><td>Aperte F11 ou Esc. A barra da janela volta, com o botão de fechar</td></tr>
+<tr><td>As figuras não começam sozinhas</td><td>É assim mesmo: aperte o play. No laboratório, a cena começa parada se o Windows estiver com as animações reduzidas</td></tr>
+<tr><td>O progresso sumiu</td><td>Ele fica no aparelho e no navegador em que foi feito. Limpar os dados do navegador também apaga o progresso</td></tr>
+<tr><td>O site não atualizou depois do envio</td><td>Veja o fluxo <b>Site</b> em <b>Actions</b> e confira se <b>Settings</b>, <b>Pages</b>, <b>Source</b> está em <b>GitHub Actions</b></td></tr>
+<tr><td>Outro erro</td><td>Abra uma issue com o conteúdo de <code>%LOCALAPPDATA%\Eixo\eixo.log</code>, sem dados pessoais</td></tr>
+</tbody></table>
+
+<h1>Componentes de terceiros</h1>
+<table><thead><tr><th>Componente</th><th>Uso</th><th>Licença</th></tr></thead><tbody>
+<tr><td>go-webview2</td><td>Janela com WebView2</td><td>MIT</td></tr>
+<tr><td>x/sys</td><td>API do Windows</td><td>BSD-3-Clause</td></tr>
+<tr><td>KaTeX</td><td>Fórmulas</td><td>MIT</td></tr>
+<tr><td>Inter, Public Sans e DM Mono</td><td>Fontes</td><td>SIL Open Font License 1.1</td></tr>
+</tbody></table>
+<p>O código do Eixo usa a licença MIT.</p>

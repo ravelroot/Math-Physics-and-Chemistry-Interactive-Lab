@@ -1,0 +1,294 @@
+import functools
+import http.server
+import json
+import os
+import re
+import shutil
+import subprocess
+import threading
+import unittest
+from pathlib import Path
+
+from playwright.sync_api import expect, sync_playwright
+
+RAIZ = Path(__file__).resolve().parent.parent
+INTERFACE = RAIZ / "ui"
+ARGUMENTOS = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
+RUIDO = "GPU stall due to ReadPixels"
+QUEBRADO = re.compile(r"NaN|undefined|Infinity|\[object")
+
+
+class Silencioso(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *_):
+        pass
+
+
+class Interface(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.servidor = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Silencioso, directory=str(INTERFACE)))
+        threading.Thread(target=cls.servidor.serve_forever, daemon=True).start()
+        cls.endereco = f"http://127.0.0.1:{cls.servidor.server_port}/"
+        cls.playwright = sync_playwright().start()
+        cls.navegador = cls.playwright.chromium.launch(args=ARGUMENTOS, executable_path=os.environ.get("NAVEGADOR") or None, chromium_sandbox=False)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.navegador.close()
+        cls.playwright.stop()
+        cls.servidor.shutdown()
+        cls.servidor.server_close()
+
+    def setUp(self):
+        self.problemas = []
+        self.pedidos = []
+        self.pagina = self.navegador.new_page(viewport={"width": 1280, "height": 720})
+        self.pagina.on("pageerror", lambda erro: self.problemas.append(str(erro)))
+        self.pagina.on("console", lambda m: self.problemas.append(m.text) if m.type in ("error", "warning") and RUIDO not in m.text else None)
+        self.pagina.on("request", lambda pedido: self.pedidos.append(pedido.url))
+
+    def tearDown(self):
+        self.pagina.close()
+        self.assertEqual(self.problemas, [])
+        externos = [url for url in self.pedidos if not url.startswith((self.endereco, "data:"))]
+        self.assertEqual(externos, [], "a interface não pode acessar a internet")
+
+    def abrir(self, caminho="", espera=".view"):
+        self.pagina.goto("about:blank")
+        self.pagina.goto(self.endereco + caminho)
+        self.pagina.wait_for_selector("#abertura", state="detached")
+        self.pagina.wait_for_selector(espera)
+
+    def ir(self, caminho):
+        self.pagina.evaluate("(h) => { location.hash = h }", caminho)
+
+    def texto_inteiro(self, seletor):
+        texto = self.pagina.locator(seletor).inner_text()
+        self.assertNotRegex(texto, QUEBRADO)
+        return texto
+
+    def test_abertura_com_logo_e_linha(self):
+        self.pagina.set_viewport_size({"width": 1000, "height": 600})
+        self.pagina.add_init_script("""
+          window.passos = [];
+          new MutationObserver((mudancas) => window.passos.push(...mudancas.map(({ target }) => target.getAttribute("aria-valuenow"))))
+            .observe(document, { subtree: true, attributes: true, attributeFilter: ["aria-valuenow"] });
+        """)
+        for caminho in ("", "#/estudar/matematica/numeros"):
+            self.pagina.goto("about:blank")
+            self.pagina.goto(self.endereco + caminho, wait_until="commit")
+            self.pagina.wait_for_selector("#abertura img")
+            medidas = self.pagina.evaluate("""() => {
+              const [logo, linha] = ["#abertura img", "#abertura .linha"].map((s) => document.querySelector(s).getBoundingClientRect());
+              return { largura: logo.width, x: logo.x + logo.width / 2, y: logo.y + logo.height / 2, abaixo: linha.y - logo.bottom, altura: linha.height, meio: linha.x + linha.width / 2, fundo: getComputedStyle(document.querySelector("#abertura")).backgroundColor };
+            }""")
+            self.assertEqual((medidas["x"], medidas["y"], medidas["meio"]), (500, 300, 500))
+            self.assertLessEqual(medidas["largura"], 64)
+            self.assertGreater(medidas["abaixo"], 0)
+            self.assertLessEqual(medidas["altura"], 2)
+            self.assertEqual(medidas["fundo"], "rgb(0, 0, 0)")
+            self.pagina.wait_for_selector("#abertura", state="detached")
+            passos = [int(passo) for passo in self.pagina.evaluate("window.passos")]
+            self.assertEqual(passos, sorted(passos))
+            self.assertEqual((passos[0], passos[-1]), (10, 100))
+            self.assertTrue(self.pagina.locator(".view").is_visible())
+
+    def test_logo_continua_no_centro_se_a_janela_mudar(self):
+        self.pagina.goto(self.endereco, wait_until="commit")
+        self.pagina.wait_for_selector("#abertura img")
+        for largura, altura in ((1300, 760), (900, 640)):
+            self.pagina.set_viewport_size({"width": largura, "height": altura})
+            self.pagina.wait_for_timeout(100)
+            centro = self.pagina.evaluate("() => { const r = document.querySelector('#abertura img').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }")
+            self.assertEqual(centro, [largura / 2, altura / 2])
+
+    def test_janela_maximizada_e_tela_cheia_no_aplicativo(self):
+        self.pagina.add_init_script("""
+          window.pedidos = [];
+          Object.defineProperty(window, "screen", { value: { width: 1400, height: 900, availWidth: 1400, availHeight: 860 } });
+          window.chrome = { webview: { postMessage: (pedido) => {
+            window.pedidos.push([pedido, Boolean(document.querySelector("#abertura"))]);
+            window.dispatchEvent(new Event("resize"));
+          } } };
+        """)
+        self.pagina.goto(self.endereco, wait_until="commit")
+        self.pagina.wait_for_selector("#abertura img")
+        self.pagina.wait_for_selector("#abertura", state="detached")
+        self.pagina.keyboard.press("F11")
+        self.pagina.keyboard.press("Escape")
+        self.assertEqual(self.pagina.evaluate("window.pedidos"), [["janela-cheia", True], ["tela-cheia", False], ["tela-cheia-sair", False]])
+
+    def test_abre_no_laboratorio(self):
+        self.abrir()
+        self.assertEqual(self.pagina.locator(".tabs button").all_inner_texts(), ["Laboratório", "Estudar", "Exercícios"])
+        self.assertTrue(self.pagina.locator(".caption h2").inner_text())
+        self.assertIn("Pausar", self.pagina.locator(".timebar").inner_text())
+        self.assertGreater(len(self.pagina.locator("#palco").screenshot()), 20000)
+
+    def test_todas_as_cenas_abrem_e_se_movem(self):
+        self.abrir("#/laboratorio", ".simulation")
+        cenas = self.pagina.locator(".presets button")
+        self.assertGreaterEqual(cenas.count(), 45)
+        for i in range(cenas.count()):
+            self.pagina.locator(".browse").click()
+            nome = cenas.nth(i).inner_text()
+            cenas.nth(i).click()
+            expect(self.pagina.locator(".caption h2")).to_have_text(nome)
+            self.pagina.wait_for_timeout(120)
+            self.texto_inteiro(".simulation")
+
+    def test_play_pausa_e_ajustes_do_laboratorio(self):
+        self.abrir("#/laboratorio/toro", ".simulation")
+        tocar = self.pagina.locator(".timebar button")
+        self.pagina.keyboard.press("Space")
+        expect(tocar).to_have_text("Reproduzir")
+        tocar.click()
+        expect(tocar).to_have_text("Pausar")
+        campo = self.pagina.get_by_role("slider", name="Raio do tubo")
+        antes = self.pagina.locator(".caption .status").inner_text()
+        campo.fill("1.5")
+        expect(tocar).to_have_text("Reproduzir")
+        self.assertNotEqual(self.pagina.locator(".caption .status").inner_text(), antes)
+        self.pagina.keyboard.press("h")
+        self.assertTrue(self.pagina.locator(".simulation.clean").count())
+        self.pagina.keyboard.press("Escape")
+        self.assertFalse(self.pagina.locator(".simulation.clean").count())
+        self.pagina.get_by_role("button", name="Estudar este assunto").click()
+        self.pagina.wait_for_selector(".chapter")
+
+    def test_escolha_da_materia(self):
+        self.abrir("#/estudar", ".chooser")
+        materias = self.pagina.locator(".subject")
+        self.assertEqual(materias.count(), 5)
+        for i in range(5):
+            materias.nth(i).click()
+            expect(materias.nth(i)).to_have_attribute("aria-pressed", "true")
+            niveis = self.pagina.locator(".levels button")
+            self.assertEqual(niveis.all_inner_texts(), ["Básico", "Intermediário", "Avançado"])
+            total = 0
+            for j in range(3):
+                niveis.nth(j).click()
+                total += self.pagina.locator(".module").count()
+            self.assertEqual(f"{total} módulos", self.pagina.locator(".subject-count").nth(i).inner_text())
+        nome = self.pagina.locator(".module strong").first.inner_text()
+        self.pagina.locator(".module").first.click()
+        expect(self.pagina.locator(".chapter-title")).to_have_text(nome)
+        self.pagina.keyboard.press("Escape")
+        self.pagina.wait_for_selector(".chooser")
+        self.assertIn(nome, self.pagina.locator(".chooser-head").inner_text())
+
+    def test_topico_com_figura_animada(self):
+        self.abrir("#/estudar/matematica/afim-quadratica", ".part .figure")
+        figura = self.pagina.locator(".part").nth(1).locator(".figure")
+        figura.scroll_into_view_if_needed()
+        play = figura.locator(".player-toggle")
+        if "Pausar" in play.inner_text():
+            play.click()
+        foto = lambda: figura.locator("canvas").screenshot()
+        parado = foto()
+        self.pagina.wait_for_timeout(300)
+        self.assertEqual(parado, foto())
+        play.click()
+        self.pagina.wait_for_timeout(900)
+        self.assertNotEqual(parado, foto())
+        play.click()
+        figura.locator(".player input[type=range]").fill("500")
+        self.assertTrue(figura.locator(".figure-words").inner_text())
+
+    @unittest.skipUnless(shutil.which("node"), "precisa do Node.js para ler o catálogo")
+    def test_todos_os_modulos_abrem(self):
+        lido = subprocess.run(["node", "--input-type=module", "-e", f"import {{ areas }} from {json.dumps((INTERFACE / 'js/content/index.js').as_uri())}; console.log(JSON.stringify(areas.flatMap((a) => a.modules.map((m) => [a.id, m.id, m.topics.length]))))"], check=True, capture_output=True, text=True)
+        self.abrir("#/estudar", ".chooser")
+        for area, modulo, topicos in json.loads(lido.stdout):
+            with self.subTest(f"{area}/{modulo}"):
+                self.ir(f"#/estudar/{area}/{modulo}")
+                expect(self.pagina.locator(".article")).to_have_attribute("data-at", f"{area}/{modulo}")
+                expect(self.pagina.locator(".part")).to_have_count(topicos)
+                expect(self.pagina.locator(".figure-slot")).to_have_count(0)
+                self.assertEqual(self.pagina.locator(".figure-error, .katex-error").count(), 0)
+                self.texto_inteiro(".parts")
+                sobra = self.pagina.evaluate("(() => { const a = document.querySelector('.article'); return a.scrollWidth - a.clientWidth })()")
+                self.assertLessEqual(sobra, 0)
+
+    def test_exercicio_passo_a_passo(self):
+        self.abrir("#/exercicios/fisica/newton", ".exercise")
+        cartao = self.pagina.locator(".practice-card")
+        for escondido in (".solution-answer", ".marks"):
+            self.assertFalse(cartao.locator(escondido).is_visible(), escondido)
+        while cartao.get_by_role("button", name=re.compile("passo")).count():
+            cartao.get_by_role("button", name=re.compile("passo")).first.click()
+        self.assertTrue(cartao.locator(".solution-answer").is_visible())
+        cartao.get_by_role("button", name="Errei").click()
+        self.assertIn("1 exercício feito, 0% de acerto", self.pagina.locator(".progress").inner_text())
+        self.pagina.reload()
+        self.pagina.wait_for_selector("#abertura", state="detached")
+        self.pagina.get_by_role("button", name="Errei", exact=True).first.click()
+        expect(self.pagina.locator(".practice-head span")).to_have_text("1 de 1")
+        zerar = self.pagina.locator(".practice-foot button")
+        zerar.click()
+        zerar.click()
+        expect(self.pagina.locator(".empty")).to_be_visible()
+
+    def test_marcar_topico_estudado(self):
+        self.abrir("#/estudar/quimica/materia", ".studied")
+        self.pagina.locator(".studied").first.click()
+        self.ir("#/estudar/quimica")
+        expect(self.pagina.locator(".module").first).to_contain_text("1 de 4 tópicos estudados")
+
+    def test_calculadora_recusa_valor_invalido(self):
+        self.abrir("#/estudar/fisica/relatividade", ".calculator")
+        conta = self.pagina.locator(".calculator").first
+        campo = conta.locator("input").first
+        antes = conta.locator(".results").inner_text()
+        for valor in ("", "-1", "2", "1e400"):
+            campo.fill(valor)
+            self.assertEqual(campo.get_attribute("aria-invalid"), "true", valor)
+            self.assertEqual(conta.locator(".results").inner_text(), antes)
+        campo.fill("0.6")
+        self.assertEqual(campo.get_attribute("aria-invalid"), "false")
+        self.assertIn("1,25", conta.locator(".results").inner_text())
+
+    def test_busca_por_teclado(self):
+        self.abrir("#/estudar", ".chooser")
+        self.pagina.keyboard.press("/")
+        self.pagina.keyboard.type("pitagoras")
+        expect(self.pagina.locator(".search-results li").first).to_contain_text("Pitágoras")
+        self.pagina.keyboard.press("Enter")
+        self.pagina.wait_for_selector("#parte-teorema-de-pitagoras")
+        self.pagina.keyboard.press("Control+k")
+        self.pagina.keyboard.type("<img src=x onerror=alert(1)>")
+        expect(self.pagina.locator(".search-status")).to_contain_text("Nada com esse nome")
+
+    def test_endereco_estranho_abre_o_laboratorio(self):
+        for caminho in ("#/<img src=x onerror=alert(1)>", "#/constructor/x", "#/../../x", "#/laboratorio/__proto__"):
+            self.abrir(caminho, ".simulation")
+            self.assertTrue(self.pagina.locator(".caption h2").inner_text())
+        self.abrir("#/estudar/matematica/nao-existe", ".chooser")
+
+    def test_progresso_estragado_nao_impede_a_abertura(self):
+        self.pagina.add_init_script("if (location.protocol === 'http:') for (const chave of ['eixo.estudados', 'eixo.respostas', 'eixo.lugar']) localStorage.setItem(chave, '{\"a\":')")
+        self.abrir("#/estudar", ".chooser")
+        self.assertEqual(self.pagina.locator(".subject").count(), 5)
+
+    def test_sem_rolagem_lateral(self):
+        for largura, altura in ((390, 780), (768, 900), (1366, 768), (1920, 1080)):
+            self.pagina.set_viewport_size({"width": largura, "height": altura})
+            for caminho in ("#/laboratorio", "#/estudar", "#/estudar/quimica/tabela", "#/exercicios"):
+                self.abrir(caminho)
+                self.pagina.wait_for_timeout(300)
+                sobra = self.pagina.evaluate("Math.max(document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('.article')].map((a) => a.scrollWidth - a.clientWidth))")
+                self.assertLessEqual(sobra, 0, f"{caminho} em {largura}px")
+
+    def test_troca_rapida_de_telas(self):
+        self.abrir()
+        rotas = ["#/estudar/fisica/ondas", "#/laboratorio/lorenz", "#/exercicios", "#/estudar"]
+        for i in range(24):
+            self.ir(rotas[i % len(rotas)])
+            self.pagina.wait_for_timeout(40)
+        self.pagina.wait_for_selector(".chooser")
+        self.assertEqual(self.pagina.locator("#tela > .view").count(), 1)
+        self.assertEqual(self.pagina.locator("canvas#palco").count(), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

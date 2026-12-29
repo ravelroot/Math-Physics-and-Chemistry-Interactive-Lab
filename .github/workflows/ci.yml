@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  conteudo:
+    name: Conteúdo, motor e banco
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: go mod verify
+      - run: go vet ./...
+      - run: go test -race ./...
+      - name: Aulas, figuras, exercícios e simulações
+        run: npm test
+      - name: Banco de dados sugerido
+        run: python3 -m unittest -v tests/banco_test.py
+      - name: Vulnerabilidades conhecidas
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+          GOOS=windows CGO_ENABLED=0 "$(go env GOPATH)/bin/govulncheck" ./...
+
+  interface:
+    name: Interface (Playwright)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: pip install playwright
+      - run: playwright install --with-deps chromium
+      - run: python -m unittest -v tests/interface_test.py
+
+  windows:
+    name: Executável
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: .\scripts\compilar.ps1
+        shell: pwsh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Eixo
+          path: dist
+          retention-days: 7

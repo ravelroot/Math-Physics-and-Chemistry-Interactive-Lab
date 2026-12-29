@@ -1,0 +1,17 @@
+# Changelog
+
+Todas as mudanças relevantes deste projeto são registradas aqui. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
+
+## [1.0.0] - 2026-12-29
+
+### Adicionado
+- **Cinco matérias:** Matemática e Álgebras, Geometrias, Física, Química e Computação, 3D e Máquinas, com 197 módulos e 751 tópicos, do básico ao avançado.
+- **Animação com play em cada tópico**, com pausa, linha do tempo, velocidade e ajustes que mudam a figura na hora.
+- **755 exercícios resolvidos** passo a passo, com página própria, filtros por matéria, nível e módulo, sorteio e acompanhamento de acertos.
+- **26 calculadoras** que recusam valores impossíveis e explicam o limite.
+- **Laboratório com 48 simulações em 3D** na placa de vídeo, dez delas calculadas em tempo real.
+- **Escolha da matéria em uma tela só**, com as cinco matérias, os três níveis e os módulos.
+- **Busca** por qualquer tópico, módulo ou simulação, sem depender de acentos.
+- **Progresso guardado** no próprio computador: tópicos estudados e exercícios certos e errados.
+- **Aplicativo para Windows** em um único executável, sem instalador e sem internet, e a mesma versão no navegador pelo GitHub Pages.
+- **Manual técnico e arquitetura do banco de dados** em PDF, com o esquema SQL testado com todo o conteúdo.
