@@ -16,6 +16,8 @@ export function fakePen(w = 960, height = 440) {
   const points = (list) => { list.forEach(([x, y]) => finite(x, y)); seen.marks += list.length; };
   return {
     w, h: height, small: false, seen,
+    measure: (value) => String(value).length * 8,
+    beneath: (run) => run(),
     text(value, x, y) { finite(x, y); seen.texts.push(String(value)); return String(value).length * 8; },
     line(list) { points(list); },
     shape(list) { points(list); },
@@ -61,3 +63,22 @@ export function exercisePlayer(model) {
 }
 
 export const paintParts = (parts) => paintSpace(fakePen(), parts, new Orbit());
+
+export function influence({ items, derived, settings }) {
+  const names = new Set();
+  const add = (run) => run?.names?.forEach((name) => names.add(name));
+  const visit = (entry) => {
+    if (entry.loop) {
+      add(entry.loop.from);
+      add(entry.loop.to);
+      visit(entry.item);
+      return;
+    }
+    entry.args.forEach((arg) => (typeof arg === "string" ? names.add(arg) : add(arg)));
+    [entry.name, entry.when, entry.alpha, entry.paint].forEach(add);
+  };
+  items.forEach(visit);
+  Object.values(settings).flat().forEach(add);
+  for (const [name, run] of [...derived].reverse()) if (names.has(name)) add(run);
+  return names;
+}

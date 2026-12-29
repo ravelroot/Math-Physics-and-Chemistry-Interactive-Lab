@@ -17,6 +17,10 @@ export function createStudyView(app) {
   let observer = null;
   let ticket = 0;
   let select = () => {};
+  let show = () => {};
+  let held = null;
+  const narrow = window.matchMedia("(max-width:1080px)");
+  for (const name of ["wheel", "touchmove", "pointerdown", "keydown"]) article.addEventListener(name, () => { held = null; }, { passive: true });
 
   const levelsOf = (area) => Object.entries(LEVELS).map(([id, name]) => ({ id, name, modules: area.modules.filter((item) => item.level === id) })).filter(({ modules }) => modules.length);
 
@@ -62,12 +66,9 @@ export function createStudyView(app) {
     }
   }
 
-  function topicSection(topic, key) {
-    const figures = topic.figures.map((figure) => {
-      const slot = h("div", { class: "figure-slot" });
-      buildFigure(figure, topic.title).then((node) => slot.replaceWith(node)).catch((error) => slot.replaceWith(h("p", { class: "figure-error" }, `Esta figura não abriu: ${error.message}`)));
-      return slot;
-    });
+  const figureOf = (figure, title) => buildFigure(figure, title).catch((error) => h("p", { class: "figure-error" }, `Esta figura não abriu: ${error.message}`));
+
+  function topicSection(topic, key, figures) {
     const tick = h("button", { class: "btn quiet studied", type: "button", "aria-pressed": String(isStudied(key)), onClick: () => {
       const on = !isStudied(key);
       setStudied(key, on);
@@ -87,19 +88,38 @@ export function createStudyView(app) {
       tick);
   }
 
+  function broken(error) {
+    article.dataset.at = "";
+    article.replaceChildren(h("div", { class: "chooser" }, h("h1", null, "Esta aula não abriu"), h("p", { class: "lead" }, `Confira a conexão e tente de novo. Detalhe: ${error.message}`), h("div", { class: "actions" }, button("Tentar de novo", () => window.location.reload(), "main"), button("Escolher outra aula", () => app.go("estudar"), "quiet"))));
+  }
+
   async function lesson(area, item, topicId) {
     const now = ticket;
     const data = await loadLesson(area.id, item.id);
+    const figures = await Promise.all(data.topics.map((topic) => Promise.all(topic.figures.map((figure) => figureOf(figure, topic.title)))));
     if (now !== ticket) return;
-    const parts = data.topics.map((topic) => topicSection(topic, `${area.id}/${item.id}/${topic.id}`));
-    const links = data.topics.map((topic, i) => h("button", { type: "button", onClick: () => parts[i].scrollIntoView({ behavior: "smooth" }) }, topic.title));
+    const parts = data.topics.map((topic, i) => topicSection(topic, `${area.id}/${item.id}/${topic.id}`, figures[i]));
+    const mark = (current) => {
+      links.forEach((link, i) => link.setAttribute("aria-current", String(i === current)));
+      const here = `#/estudar/${area.id}/${item.id}${current > 0 ? `/${data.topics[current].id}` : ""}`;
+      if (window.location.hash !== here) window.history.replaceState(null, "", here);
+    };
+    const visit = (i, smooth) => {
+      held = i;
+      mark(i);
+      parts[i].scrollIntoView({ behavior: smooth && !app.calm() ? "smooth" : "auto" });
+    };
+    const links = data.topics.map((topic, i) => h("button", { type: "button", onClick: () => {
+      if (narrow.matches) links[0].closest("details").open = false;
+      visit(i, true);
+    } }, topic.title));
     const at = area.modules.indexOf(item);
     const [before, after] = [area.modules[at - 1], area.modules[at + 1]];
     const others = Object.entries(LEVELS).map(([level, name]) => [name, area.modules.filter((other) => other.level === level)]).filter(([, list]) => list.length);
     article.replaceChildren(h("div", { class: "body lesson" },
       h("nav", { class: "index", "aria-label": "Tópicos e módulos" },
         h("button", { class: "crumb", type: "button", onClick: () => app.go("estudar", area.id) }, icon("back"), area.name),
-        h("details", { open: true, class: "here" }, h("summary", null, item.title), links),
+        h("details", { open: !narrow.matches, class: "here" }, h("summary", null, item.title), links),
         others.map(([name, list]) => h("details", null, h("summary", null, name), list.map((other) => h("button", { type: "button", "aria-disabled": other === item ? "true" : undefined, onClick: () => app.go("estudar", area.id, other.id) }, other.title))))),
       h("div", { class: "parts" },
         h("div", { class: "chapter" }, h("p", { class: "chapter-level" }, `${area.name}, ${LEVELS[item.level].toLowerCase()}`), h("h1", { class: "chapter-title" }, data.title), h("p", { class: "lead" }, rich(data.lead))),
@@ -108,10 +128,20 @@ export function createStudyView(app) {
     article.querySelector(".neighbors").querySelectorAll(".btn").forEach((node) => (node.classList.contains("main") ? node.append(icon("next")) : node.prepend(icon("back"))));
     observer?.disconnect();
     observer = new IntersectionObserver((entries) => {
-      for (const { target, isIntersecting } of entries) if (isIntersecting) links.forEach((link, i) => link.setAttribute("aria-current", String(parts[i] === target)));
+      for (const { target, isIntersecting } of entries) if (isIntersecting && held === null) mark(parts.indexOf(target));
     }, { root: article, rootMargin: "-20% 0px -70% 0px" });
     parts.forEach((part) => observer.observe(part));
-    if (topicId) document.getElementById(`parte-${topicId}`)?.scrollIntoView();
+    show = (id) => {
+      const found = data.topics.findIndex((topic) => topic.id === id);
+      if (found >= 0) {
+        visit(found, false);
+        return;
+      }
+      held = null;
+      article.scrollTop = 0;
+      mark(0);
+    };
+    show(topicId);
   }
 
   return {
@@ -123,18 +153,25 @@ export function createStudyView(app) {
       const at = item ? `${areaId}/${moduleId}` : "escolha";
       shown = item?.title ?? area?.name ?? "Estudar";
       if (article.dataset.at === at) {
-        if (item) document.getElementById(`parte-${topicId}`)?.scrollIntoView();
+        if (item) show(topicId);
         else select(areaId);
         return;
       }
-      ticket++;
+      const now = ++ticket;
+      observer?.disconnect();
       article.dataset.at = at;
-      article.scrollTop = 0;
       article.focus({ preventScroll: true });
-      if (item) {
-        write(PLACE, { area: area.id, level: item.level, module: item.id });
+      if (!item) {
+        article.scrollTop = 0;
+        await choose(areaId);
+        return;
+      }
+      write(PLACE, { area: area.id, level: item.level, module: item.id });
+      try {
         await lesson(area, item, topicId);
-      } else await choose(areaId);
+      } catch (error) {
+        if (now === ticket) broken(error);
+      }
     },
     leave() {
       ticket++;

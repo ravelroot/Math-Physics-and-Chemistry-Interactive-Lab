@@ -5,7 +5,7 @@ export default String.raw`
 ## Soma dos ângulos
 Corte os três cantos de um triângulo de papel e junte: eles formam uma linha reta. A prova usa uma paralela à base.
 $ \hat A+\hat B+\hat C=180°
-% x -3.4;3.4 | y -0.6;2.9 | eq | eixos nao | puxe a;0.5;h;2 | var h2;max(0.3,h) | poli -2;0;2;0;a;h2 # azul; cheio | fatia -2;0;0.45;0;atan2(h2,a+2) # ouro; nome {atan2(h2,a+2)*180/pi|0}° | fatia 2;0;0.45;atan2(h2,a-2);pi # laranja; nome {180-atan2(h2,a-2)*180/pi|0}° | fatia a;h2;0.4;atan2(-h2,-2-a);atan2(-h2,2-a) # rosa; nome {(atan2(-h2,2-a)-atan2(-h2,-2-a))*180/pi|0}° | seg -3.2;h2;3.2;h2 # cinza; tracejado | tempo k;-1.5;1.5;5 | fala Arraste o vértice de cima. Os ângulos mudam, mas a soma continua 180°: cada um da base tem um igual ao lado da reta tracejada.
+% x -3.4;3.4 | y -0.6;2.9 | eq | eixos nao | puxe a;0.5;h;2 | tempo a;-1.5;1.5;6;volta | var h2;max(0.3,h) | poli -2;0;2;0;a;h2 # azul; cheio | fatia -2;0;0.45;0;atan2(h2,a+2) # ouro; nome {atan2(h2,a+2)*180/pi|0}° | fatia 2;0;0.45;atan2(h2,a-2);pi # laranja; nome {180-atan2(h2,a-2)*180/pi|0}° | fatia a;h2;0.4;atan2(-h2,-2-a);atan2(-h2,2-a) # rosa; nome {(atan2(-h2,2-a)-atan2(-h2,-2-a))*180/pi|0}° | fatia a;h2;0.75;atan2(-h2,2-a);0 # laranja; luz 0.55 | fatia a;h2;0.75;-pi;atan2(-h2,-2-a) # ouro; luz 0.55 | seg -3.2;h2;3.2;h2 # cinza; tracejado | fala Arraste o vértice de cima. Os ângulos mudam, mas a soma continua 180°: cada um da base tem um igual ao lado da reta tracejada.
 ? Os ângulos de um triângulo são proporcionais a 2, 3 e 4. Quanto mede o maior?
 - Some as partes. :: 9x=180\Rightarrow x=20
 - Multiplique por 4. :: 80°

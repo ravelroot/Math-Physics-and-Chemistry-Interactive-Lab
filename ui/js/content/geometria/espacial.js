@@ -5,7 +5,7 @@ export default String.raw`
 ## Poliedros e relação de Euler
 Só existem cinco sólidos com todas as faces iguais e regulares. Em qualquer poliedro convexo, vértices menos arestas mais faces dá 2.
 $ V-A+F=2
-%% alcance 5 | escolha s;5;Sólido;1=Tetraedro,2=Cubo,3=Octaedro,4=Dodecaedro,5=Icosaedro | tempo t;0;1;6 | solido tetraedro;1.4 # azul; se s==1 | solido cubo;1.4 # azul; se s==2 | solido octaedro;1.4 # azul; se s==3 | solido dodecaedro;1.4 # azul; se s==4 | solido icosaedro;1.4 # azul; se s==5 | fala {s==1 ? "Tetraedro: 4 − 6 + 4 = 2" : s==2 ? "Cubo: 8 − 12 + 6 = 2" : s==3 ? "Octaedro: 6 − 12 + 8 = 2" : s==4 ? "Dodecaedro: 20 − 30 + 12 = 2" : "Icosaedro: 12 − 30 + 20 = 2"}. Arraste para girar.
+%% alcance 5 | escolha s;5;Sólido;1=Tetraedro,2=Cubo,3=Octaedro,4=Dodecaedro,5=Icosaedro | solido tetraedro;1.4 # azul; se s==1 | solido cubo;1.4 # azul; se s==2 | solido octaedro;1.4 # azul; se s==3 | solido dodecaedro;1.4 # azul; se s==4 | solido icosaedro;1.4 # azul; se s==5 | fala {s==1 ? "Tetraedro: 4 − 6 + 4 = 2" : s==2 ? "Cubo: 8 − 12 + 6 = 2" : s==3 ? "Octaedro: 6 − 12 + 8 = 2" : s==4 ? "Dodecaedro: 20 − 30 + 12 = 2" : "Icosaedro: 12 − 30 + 20 = 2"}. Arraste para girar.
 ? Um poliedro convexo tem 12 vértices e 30 arestas. Quantas faces?
 - Use Euler. :: F=2-12+30
 * 20 faces, o icosaedro

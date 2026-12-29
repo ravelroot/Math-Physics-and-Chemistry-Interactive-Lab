@@ -27,7 +27,7 @@ $ p\to q\ \equiv\ \lnot p\lor q\ \equiv\ \lnot q\to\lnot p
 ## Quantificadores e negação
 **Para todo** pede que a regra valha sempre. **Existe** pede só um caso. Negar um troca pelo outro: para derrubar um "todos", basta um contraexemplo.
 $ \lnot(\forall x\ P(x))\equiv\exists x\ \lnot P(x)
-% x -3;4 | y -2;8 | mover a;0.5;-2.5;3.5;0.05;Valor de x | curva x^2 # azul; nome x² | curva x # laranja; nome x | entre x;x^2;0;1 # rosa | ponto a;a^2 # azul | ponto a;a # laranja | fala "Para todo x, x² ≥ x" {a^2>=a ? "vale em" : "falha em"} x = {a|2}: {a^2|2} {a^2>=a ? "é maior ou igual a" : "é menor que"} {a|2}. Um só contraexemplo derruba a frase.
+% x -3;4 | y -2;8 | mover a;0.5;-2.5;2.8;0.05;Valor de x | curva x^2 # azul; nome x² | curva x # laranja; nome x | entre x;x^2;0;1 # rosa | ponto a;a^2 # azul | ponto a;a # laranja | fala "Para todo x, x² ≥ x" {a^2>=a ? "vale em" : "falha em"} x = {a|2}: {a^2|2} {a^2>=a ? "é maior ou igual a" : "é menor que"} {a|2}. Um só contraexemplo derruba a frase.
 ? A frase "todo número primo é ímpar" é verdadeira?
 - Procure um contraexemplo. :: 2\ \text{é primo e par}
 * Falsa, por causa do 2.

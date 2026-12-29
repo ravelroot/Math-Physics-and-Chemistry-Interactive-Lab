@@ -38,7 +38,7 @@ $ dA=r\,dr\,d\theta
 O **divergente** mede se um campo nasce ou some num ponto, como uma torneira ou um ralo. O **rotacional** mede se ele gira, como um redemoinho.
 $ \nabla\cdot\vec F=\frac{\partial F_x}{\partial x}+\frac{\partial F_y}{\partial y}
 $ (\nabla\times\vec F)_z=\frac{\partial F_y}{\partial x}-\frac{\partial F_x}{\partial y}
-% x -4;4 | y -2.2;2.2 | eq | mover a;1;-1;1;0.05;Fonte ou ralo | mover b;0;-1;1;0.05;Giro | campo a*x-b*y;b*x+a*y # azul | circ 0;0;1 # ouro | fala Divergente {2*a|2}: {a>0.05 ? "o campo sai do centro." : a<-0.05 ? "o campo entra no centro." : "nada nasce nem some."} Rotacional {2*b|2}: {abs(b)<0.05 ? "não gira." : "gira."}
+% x -4;4 | y -2.2;2.2 | eq | mover a;1;-1;1;0.05;Fonte ou ralo | mover b;0.4;-1;1;0.05;Giro | tempo t;0;2.4;5 | campo a*x-b*y;b*x+a*y # azul | circ 0;0;1 # cinza; tracejado | cada k;0;15 > ponto (a>0.02 ? 0.3+0.14*(k%2) : a<-0.02 ? 2.9-0.6*(k%2) : 0.8+0.7*(k%2))*exp(a*t)*cos(k*tau/16+b*t);(a>0.02 ? 0.3+0.14*(k%2) : a<-0.02 ? 2.9-0.6*(k%2) : 0.8+0.7*(k%2))*exp(a*t)*sin(k*tau/16+b*t) # ouro | fala Divergente {2*a|2}: {a>0.02 ? "os pontos fogem do centro." : a<-0.02 ? "os pontos caem no centro." : "nada nasce nem some."} Rotacional {2*b|2}: {abs(b)<0.02 ? "não gira." : b>0 ? "gira no sentido anti-horário." : "gira no sentido horário."}
 ? Calcule o divergente de $\vec F=(x^2,\ xy)$.
 - Derive cada componente na sua direção. :: 2x+x=3x
 * $3x$

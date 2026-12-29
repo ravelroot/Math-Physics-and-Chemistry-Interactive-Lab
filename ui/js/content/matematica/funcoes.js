@@ -28,7 +28,7 @@ $ f(x)=0\ \Rightarrow\ x\ \text{é zero ou raiz}
 ## Composição de funções
 Compor é ligar duas máquinas em sequência: a saída da primeira entra na segunda. A ordem importa.
 $ (f\circ g)(x)=f(g(x))
-% x -4;4 | y -4;8 | mover a;1.5;-2;2;0.1;Entrada x | curva x^2 # azul; nome g(x) = x² | curva 2*x+1 # laranja; nome f(x) = 2x + 1 | curva 2*x^2+1 # ouro; nome f(g(x)) = 2x² + 1 | curva (2*x+1)^2 # cinza; tracejado; nome g(f(x)) = (2x + 1)² | ponto a;2*a^2+1 # ouro | ponto a;(2*a+1)^2 # cinza; se (2*a+1)^2<8 | fala Com x = {a|1}: f(g(x)) = {2*a^2+1|2}, mas g(f(x)) = {(2*a+1)^2|2}. {abs(2*a^2+4*a)<0.006 ? "Aqui os dois coincidem, mas só em x = 0 e x = −2." : "Trocar a ordem muda o resultado."}
+% x -4;4 | y -4;9.8 | mover a;1.5;-2;2;0.1;Entrada x | curva x^2 # azul; nome g(x) = x² | curva 2*x+1 # laranja; nome f(x) = 2x + 1 | curva 2*x^2+1 # ouro; nome f(g(x)) = 2x² + 1 | curva (2*x+1)^2 # cinza; tracejado; nome g(f(x)) = (2x + 1)² | ponto a;2*a^2+1 # ouro | ponto a;(2*a+1)^2 # cinza; se (2*a+1)^2<9.5 | fala Com x = {a|1}: f(g(x)) = {2*a^2+1|2}, mas g(f(x)) = {(2*a+1)^2|2}. {abs(2*a^2+4*a)<0.006 ? "Aqui os dois coincidem, mas só em x = 0 e x = −2." : "Trocar a ordem muda o resultado."}
 ? Se $f(x)=2x+1$ e $g(x)=x^2$, calcule $f(g(3))$.
 - Comece por dentro. :: g(3)=9
 - Use o resultado na outra. :: f(9)=2\cdot 9+1=19

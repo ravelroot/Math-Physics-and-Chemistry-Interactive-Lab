@@ -6,7 +6,7 @@ export default String.raw`
 Cada termo é o anterior mais uma **razão** fixa. O gráfico é uma fila de pontos em linha reta.
 $ a_n=a_1+(n-1)r
 $ S_n=\frac{(a_1+a_n)\,n}{2}
-% x 0;13 | y -5;40 | eixos Posição n;Valor | mover r;3;-2;5;0.5;Razão r | mover a;2;0;10;1;Primeiro termo | mover k;6;1;12;1;Posição | barras a+(n-1)*r;1;12 # escuro | cada j;1;k > ret j;(a+(j-1)*r)/2;0.76;a+(j-1)*r # azul; cheio | ponto k;a+(k-1)*r # ouro; nome {a+(k-1)*r|1} | fala O termo {k|0} vale {a+(k-1)*r|1}. A soma dos {k|0} primeiros é {(2*a+(k-1)*r)*k/2|1}.
+% x 0;13 | y min(-4,a+11*r-4);max(16,a+11*r+4,a+4) | eixos Posição n;Valor | mover r;3;-2;5;0.5;Razão r | mover a;2;0;10;1;Primeiro termo | mover k;6;1;12;1;Posição | barras a+(n-1)*r;1;12 # escuro | cada j;1;k > ret j;(a+(j-1)*r)/2;0.76;a+(j-1)*r # azul; cheio | ponto k;a+(k-1)*r # ouro; nome {a+(k-1)*r|1} | fala O termo {k|0} vale {a+(k-1)*r|1}. A soma dos {k|0} primeiros é {(2*a+(k-1)*r)*k/2|1}.
 ? Um teatro tem 20 cadeiras na primeira fila e 2 a mais em cada fila seguinte. Quantas há nas 15 filas?
 - Última fila. :: a_{15}=20+14\cdot2=48
 - Soma. :: \frac{(20+48)\cdot15}{2}=510
@@ -17,7 +17,7 @@ $ S_n=\frac{(a_1+a_n)\,n}{2}
 Cada termo é o anterior **vezes** uma razão fixa. Razão maior que 1 explode, menor que 1 encolhe.
 $ a_n=a_1\cdot q^{\,n-1}
 $ S_n=a_1\cdot\frac{q^n-1}{q-1}
-% x 0;11 | y 0;60 | eixos Posição n;Valor | mover q;1.4;0.5;2;0.05;Razão q | mover k;6;1;10;1;Posição | barras 3*q^(n-1);1;10 # azul | ponto k;3*q^(k-1) # ouro; se 3*q^(k-1)<60; nome {3*q^(k-1)|2} | fala Começando em 3 e multiplicando por {q|2}, o termo {k|0} vale {3*q^(k-1)|2}.
+% x 0;11 | y 0;max(4,3.5*q^9) | eixos Posição n;Valor | mover q;1.4;0.5;2;0.05;Razão q | mover k;6;1;10;1;Posição | barras 3*q^(n-1);1;10 # azul | ponto k;3*q^(k-1) # ouro; nome {3*q^(k-1)|2} | fala Começando em 3 e multiplicando por {q|2}, o termo {k|0} vale {3*q^(k-1)|2}.
 ? Qual é o 8º termo da progressão 5, 10, 20, ...?
 - A razão é 2. :: a_8=5\cdot2^7
 - Calcule. :: 5\cdot128=640

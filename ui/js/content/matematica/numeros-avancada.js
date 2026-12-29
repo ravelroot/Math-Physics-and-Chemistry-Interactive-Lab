@@ -14,7 +14,7 @@ $ \varphi=1+\cfrac{1}{1+\cfrac{1}{1+\dots}}
 ## Resíduos quadráticos
 Que números são quadrados num relógio de $p$ horas? Exatamente metade deles. A lei da reciprocidade de Gauss diz quais.
 $ \left(\frac ap\right)\equiv a^{(p-1)/2}\pmod p
-% x -1.5;1.5 | y -1.4;1.4 | eq | eixos nao | mover p;11;0;5;1;Relógio primo | var q;p==0 ? 5 : p==1 ? 7 : p==2 ? 11 : p==3 ? 13 : p==4 ? 17 : 19 | circ 0;0;1 # escuro | cada a;1;18 > ponto sin(tau*a/q);cos(tau*a/q) # grosso; cor iter(v,1,(q-1)/2,(v*a)%q)==1 ? "ouro" : "azul"; se a<q | cada a;1;18 > texto 1.2*sin(tau*a/q);1.2*cos(tau*a/q);{a|0} # claro; se a<q | fala No relógio de {q|0} horas, os dourados são os quadrados: {(q-1)/2|0} deles.
+% x -1.5;1.5 | y -1.4;1.4 | eq | eixos nao | mover p;2;0;5;1;Relógio primo | var q;p==0 ? 5 : p==1 ? 7 : p==2 ? 11 : p==3 ? 13 : p==4 ? 17 : 19 | circ 0;0;1 # escuro | cada a;1;18 > ponto sin(tau*a/q);cos(tau*a/q) # grosso; cor iter(v,1,(q-1)/2,(v*a)%q)==1 ? "ouro" : "azul"; se a<q | cada a;1;18 > texto 1.2*sin(tau*a/q);1.2*cos(tau*a/q);{a|0} # claro; se a<q | fala No relógio de {q|0} horas, os dourados são os quadrados: {(q-1)/2|0} deles.
 ? 2 é quadrado módulo 7?
 - $3^2=9$. :: 9\equiv2\pmod7
 * Sim

@@ -6,7 +6,7 @@ export default String.raw`
 As linhas saem do norte e entram no sul do ímã, sempre fechadas. Não existe polo sozinho: corte um ímã e surgem dois.
 Todo fio com corrente cria campo em volta dele.
 $ B=\frac{\mu_0i}{2\pi d}
-% x -5;5 | y -2.4;2.4 | eq | eixos nao | mover i;5;-10;10;0.5;Corrente no fio;A | campo -i*y/(x^2+y^2+0.05);i*x/(x^2+y^2+0.05) # azul | circ 0;0;0.35 # ouro; cheio | texto 0;-0.12;{i>0 ? "•" : "×"} # branco; grosso | cada k;1;3 > circ 0;0;k*0.75 # cinza; fino | fala {i>0 ? "Corrente saindo da tela: o campo gira no sentido anti-horário." : i<0 ? "Corrente entrando na tela: o campo gira no sentido horário." : "Sem corrente, sem campo."} A 2 cm: {abs(i)*2e-7/0.02*1e6|1} µT.
+% x -5;5 | y -2.4;2.4 | eq | eixos nao | mover i;5;-10;10;0.5;Corrente no fio;A | tempo t;0;1;9 | campo -i*y/(x^2+y^2+0.05);i*x/(x^2+y^2+0.05) # azul | circ 0;0;0.35 # ouro; cheio | texto 0;-0.12;{i>0 ? "•" : i<0 ? "×" : ""} # branco; grosso | cada k;1;3 > circ 0;0;k*0.75 # cinza; fino | cada k;1;3 > cada j;0;2 > ponto 0.75*k*cos(tau*(j/3+t*sign(i)*6/k));0.75*k*sin(tau*(j/3+t*sign(i)*6/k)) # ouro; luz 0.25+0.075*abs(i); se i!=0 | fala {i>0 ? "Corrente saindo da tela: o campo gira no sentido anti-horário." : i<0 ? "Corrente entrando na tela: o campo gira no sentido horário." : "Sem corrente, sem campo."} A 2 cm: {abs(i)*2e-7/0.02*1e6|1} µT.
 ? Qual o campo a 5 cm de um fio com 10 A?
 - Aplique. :: \frac{2\cdot10^{-7}\cdot10}{0,05}
 * 40 µT

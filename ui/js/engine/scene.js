@@ -66,9 +66,10 @@ const SETTINGS = {
     scene.state[name] = read(value);
   },
   tempo: (scene, text) => {
-    const [name, from, to, seconds, once = ""] = values(text);
-    scene.clock = { name, from: Number(from), to: Number(to), seconds: Number(seconds), loop: once !== "vez" };
-    scene.state[name] = Number(from);
+    const [name, from, to, seconds, way = ""] = values(text);
+    if (!["", "vez", "volta"].includes(way)) throw new SyntaxError(`tempo não conhece "${way}"`);
+    scene.clock = { name, from: Number(from), to: Number(to), seconds: Number(seconds), loop: way !== "vez", back: way === "volta" };
+    if (way !== "volta" || !(name in scene.state)) scene.state[name] = Number(from);
   },
   atos: (scene, text) => {
     const [name, seconds, ...lines] = values(text);
@@ -111,7 +112,7 @@ function verify(scene, known) {
 }
 
 export function parseScene(source, shapes, settings = {}) {
-  const scene = { state: scope(), controls: [], clock: null, acts: null, derived: [], items: [], drags: [], caption: null, settings: {} };
+  const scene = { state: scope(), controls: [], clock: null, acts: null, derived: [], items: [], drags: [], caption: null, settings: {}, places: new Map() };
   for (const part of split(source, " | ")) {
     const space = part.indexOf(" ");
     const [key, rest] = space < 0 ? [part, ""] : [part.slice(0, space), part.slice(space + 1)];
@@ -136,28 +137,41 @@ export function derive({ state, derived }) {
 const SWEEP = 7;
 const ease = (part) => part * part * (3 - 2 * part);
 
-export function timeline(scene) {
-  const { state, clock, controls } = scene;
-  if (clock) {
-    const { name, from, to, seconds, loop } = clock;
-    return { seconds, loop, marks: scene.acts?.length ?? 0, get: () => (state[name] - from) / (to - from), set: (part) => { state[name] = from + (to - from) * part; } };
-  }
-  const range = controls.find(({ kind }) => kind === "range");
-  if (!range) return null;
-  const { key, min, max, step } = range;
-  const start = (state[key] - min) / (max - min);
-  let at = 0;
-  const snap = (value) => Number((Math.round((value - min) / step) * step + min).toFixed(8));
+function sweep(state, key, min, max, step, seconds) {
+  const snap = (value) => (step ? Number((Math.round((value - min) / step) * step + min).toFixed(8)) : value);
+  let [start, at, mine] = [0, 0, null];
+  const settle = () => {
+    if (state[key] === mine) return;
+    start = Math.min(1, Math.max(0, (state[key] - min) / (max - min)));
+    at = 0;
+    mine = state[key];
+  };
   return {
-    seconds: SWEEP, loop: true, marks: 0,
-    get: () => at,
+    seconds, key, loop: true, marks: 0,
+    get: () => {
+      settle();
+      return at;
+    },
     set: (part) => {
+      settle();
       at = part;
-      const [up, down, home] = [(1 - start) / 2, 0.5, start / 2];
-      const wave = part < up ? start + (1 - start) * ease(part / up) : part < up + down ? 1 - ease((part - up) / down) : start * ease((part - up - down) / (home || 1));
-      state[key] = snap(min + (max - min) * wave);
+      const [up, home] = [(1 - start) / 2, start / 2];
+      const wave = part < up ? start + (1 - start) * ease(part / up) : part < up + 0.5 ? 1 - ease((part - up) / 0.5) : start * ease((part - up - 0.5) / (home || 1));
+      mine = snap(min + (max - min) * wave);
+      state[key] = mine;
     },
   };
+}
+
+export function timeline(scene) {
+  const { state, clock, controls } = scene;
+  if (clock?.back) return sweep(state, clock.name, clock.from, clock.to, 0, clock.seconds);
+  if (clock) {
+    const { name, from, to, seconds, loop } = clock;
+    return { seconds, loop, key: name, marks: scene.acts?.length ?? 0, get: () => (state[name] - from) / (to - from), set: (part) => { state[name] = from + (to - from) * part; } };
+  }
+  const range = controls.find(({ kind }) => kind === "range");
+  return range ? sweep(state, range.key, range.min, range.max, range.step, SWEEP) : null;
 }
 
 export function tint(item, state) {

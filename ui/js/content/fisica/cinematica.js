@@ -17,7 +17,7 @@ Aceleração constante: a velocidade muda a mesma quantidade por segundo. A posi
 $ v=v_0+at
 $ s=s_0+v_0t+\frac{at^2}{2}
 $ v^2=v_0^2+2a\,\Delta s
-% x 0;10 | y -40;120 | eixos Tempo (s);Posição (azul) e velocidade | mover a;2;-4;4;0.2;Aceleração;m/s² | mover v0;5;-10;15;0.5;Velocidade inicial;m/s | tempo t;0;9.5;6 | curva v0*x+a*x^2/2 # azul; nome posição (m) | curva v0+a*x # laranja; nome velocidade (m/s) | area v0+a*x;0;t # laranja | ponto t;v0*t+a*t^2/2 # ouro; grosso | fala A área sob a velocidade até {t|1} s é o deslocamento: {v0*t+a*t^2/2|1} m. {v0*a<0 ? "Primeiro freia, depois volta." : ""}
+% x 0;10 | y min(-20,11*v0+55*a);max(40,11*v0+55*a) | eixos Tempo (s);Posição (azul) e velocidade | mover a;2;-4;4;0.2;Aceleração;m/s² | mover v0;5;-10;15;0.5;Velocidade inicial;m/s | tempo t;0;9.5;6 | curva v0*x+a*x^2/2 # azul; nome posição (m) | curva v0+a*x # laranja; nome velocidade (m/s) | area v0+a*x;0;t # laranja | ponto t;v0*t+a*t^2/2 # ouro; grosso | fala A área sob a velocidade até {t|1} s é o deslocamento: {v0*t+a*t^2/2|1} m. {v0*a<0 ? "Primeiro freia, depois volta." : ""}
 ? Um carro a 30 m/s freia com 5 m/s². Que distância percorre até parar?
 - Use Torricelli. :: 0=900-10\,\Delta s
 * 90 m

@@ -68,7 +68,16 @@ export function balanco(...reactions) {
   return {
     state, ratio: 2.4, controls: [choice("r", "Reação", list.map((sides, i) => [i, sides.map((side) => side.map(pretty).join(" + ")).join(" → ")])), ...keys],
     prepare() { if (state.shown !== state.r) Object.assign(state, { shown: state.r, k0: 1, k1: 1, k2: 1, k3: 1, at: 0 }); },
-    play: { seconds: 5, loop: false, get: () => state.at, set: (part) => { state.at = part; right[state.r].forEach((goal, i) => { state[`k${i}`] = Math.max(1, Math.min(goal, 1 + Math.floor(part * goal))); }); if (part >= 1) right[state.r].forEach((goal, i) => { state[`k${i}`] = goal; }); } },
+    play: { seconds: 5, loop: false, get: () => state.at, set: (part) => {
+      state.at = part;
+      const goals = right[state.r];
+      let left = Math.floor(part * (goals.reduce((sum, goal) => sum + goal - 1, 0) + 1));
+      goals.forEach((goal, i) => {
+        const more = Math.min(goal - 1, left);
+        state[`k${i}`] = 1 + more;
+        left -= more;
+      });
+    } },
     draw(pen) {
       const all = parts();
       const text = all.map((item, i) => `${state[`k${i}`] > 1 ? state[`k${i}`] : ""}${pretty(item)}`);

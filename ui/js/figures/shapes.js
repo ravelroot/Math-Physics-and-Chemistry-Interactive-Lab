@@ -28,9 +28,10 @@ export function mosaico() {
         if (n === 6) tiles.push([mx + (i + (j % 2 ? 0.5 : 0)) * side * Math.sqrt(3), my + j * side * 1.5, Math.PI / 2, colors[(((i - Math.floor(j / 2)) + 2 * j) % 3 + 3) % 3]]);
         if (n === 3) { const up = (i + j) % 2 === 0; tiles.push([mx + (i * side) / 2, my + j * side * 0.866 + (up ? 0.144 : -0.144) * side, up ? -Math.PI / 2 : Math.PI / 2, up ? BLUE : EMBER]); }
       }
-      tiles.sort((a, b) => Math.hypot(a[0] - mx, a[1] - my) - Math.hypot(b[0] - mx, b[1] - my));
-      const shown = n === 5 ? 3 : Math.round((state.t / 40) ** 2 * tiles.length) + 1;
-      tiles.slice(0, state.t > 40 ? tiles.length : shown).forEach((tile) => poly(...tile));
+      const seen = tiles.filter(([x, y]) => Math.abs(x - mx) < mx + r && Math.abs(y - my) < my + r);
+      seen.sort((a, b) => Math.hypot(a[0] - mx, a[1] - my) - Math.hypot(b[0] - mx, b[1] - my));
+      const shown = n === 5 ? 3 : Math.round((state.t / 40) ** 2 * seen.length) + 1;
+      seen.slice(0, state.t > 40 ? seen.length : shown).forEach((tile) => poly(...tile));
       if (n === 5) { const [from, to] = [(3 * 3 * Math.PI) / 5 - (3 * Math.PI) / 10, 2 * Math.PI - (3 * Math.PI) / 10]; pen.line([[mx + r * Math.cos(from), my + r * Math.sin(from)], [mx, my], [mx + r * Math.cos(to), my + r * Math.sin(to)]], { color: GOLD, width: 3 }); pen.text("36°", mx + r * 0.8 * Math.cos((from + to) / 2), my + r * 0.8 * Math.sin((from + to) / 2) + 5, { align: "center", color: GOLD, weight: 650 }); }
     },
     caption: () => { const angle = 180 - 360 / state.n; const fit = 360 / angle; return Number.isInteger(fit) ? `Cada canto mede ${decimal(angle)}°. Em volta de um ponto cabem ${fit}: ${fit} × ${decimal(angle)}° = 360°. O plano fica coberto.` : `Cada canto mede ${decimal(angle)}°. Três somam ${decimal(3 * angle)}° e quatro passam de 360°. Sobra uma fresta de 36° e o plano não fecha.`; },

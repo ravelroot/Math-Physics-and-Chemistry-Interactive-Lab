@@ -197,18 +197,49 @@ class Interface(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("node"), "precisa do Node.js para ler o catálogo")
     def test_todos_os_modulos_abrem(self):
-        lido = subprocess.run(["node", "--input-type=module", "-e", f"import {{ areas }} from {json.dumps((INTERFACE / 'js/content/index.js').as_uri())}; console.log(JSON.stringify(areas.flatMap((a) => a.modules.map((m) => [a.id, m.id, m.topics.length]))))"], check=True, capture_output=True, text=True)
+        lido = subprocess.run(["node", "--input-type=module", "-e", f"import {{ areas }} from {json.dumps((INTERFACE / 'js/content/index.js').as_uri())}; console.log(JSON.stringify(areas.flatMap((a) => a.modules.map((m) => [a.id, m.id, m.title, m.topics.length]))))"], check=True, capture_output=True, text=True)
         self.abrir("#/estudar", ".chooser")
-        for area, modulo, topicos in json.loads(lido.stdout):
+        for area, modulo, titulo, topicos in json.loads(lido.stdout):
             with self.subTest(f"{area}/{modulo}"):
                 self.ir(f"#/estudar/{area}/{modulo}")
-                expect(self.pagina.locator(".article")).to_have_attribute("data-at", f"{area}/{modulo}")
+                expect(self.pagina.locator(".chapter-title")).to_have_text(titulo)
                 expect(self.pagina.locator(".part")).to_have_count(topicos)
-                expect(self.pagina.locator(".figure-slot")).to_have_count(0)
                 self.assertEqual(self.pagina.locator(".figure-error, .katex-error").count(), 0)
                 self.texto_inteiro(".parts")
                 sobra = self.pagina.evaluate("(() => { const a = document.querySelector('.article'); return a.scrollWidth - a.clientWidth })()")
                 self.assertLessEqual(sobra, 0)
+
+    def topo(self, topico):
+        return self.pagina.evaluate("(id) => Math.round(document.getElementById(`parte-${id}`).getBoundingClientRect().top - document.querySelector('.article').getBoundingClientRect().top)", topico)
+
+    def test_topico_escolhido_fica_no_topo_e_no_endereco(self):
+        for largura in (1366, 900, 390):
+            with self.subTest(largura):
+                self.pagina.set_viewport_size({"width": largura, "height": 780})
+                self.abrir("#/estudar/matematica/derivadas", ".part")
+                if largura <= 1080:
+                    self.pagina.locator(".index .here summary").click()
+                atalho = self.pagina.locator(".index .here button").nth(2)
+                atalho.click()
+                expect(atalho).to_have_attribute("aria-current", "true")
+                self.pagina.wait_for_timeout(1500)
+                self.assertAlmostEqual(self.topo("regras-de-derivacao"), 28, delta=2)
+                self.assertTrue(self.pagina.url.endswith("#/estudar/matematica/derivadas/regras-de-derivacao"))
+                self.pagina.locator(".neighbors .main").click()
+                expect(self.pagina.locator(".chapter-title")).to_have_text("Aplicações das derivadas")
+                self.assertEqual(self.pagina.locator(".article").evaluate("(a) => a.scrollTop"), 0)
+                self.pagina.go_back()
+                expect(self.pagina.locator(".chapter-title")).to_have_text("Limites e derivadas")
+                self.assertAlmostEqual(self.topo("regras-de-derivacao"), 28, delta=2)
+
+    def test_aula_que_nao_carrega_mostra_saida(self):
+        self.pagina.route("**/content/quimica/ph.js", lambda rota: rota.abort())
+        self.abrir("#/estudar/quimica/ph", ".chooser")
+        self.assertIn("Esta aula não abriu", self.pagina.locator(".article").inner_text())
+        self.pagina.unroute("**/content/quimica/ph.js")
+        self.pagina.get_by_role("button", name="Escolher outra aula").click()
+        self.pagina.wait_for_selector(".modules .module")
+        self.problemas = [erro for erro in self.problemas if "ERR_FAILED" not in erro]
 
     def test_exercicio_passo_a_passo(self):
         self.abrir("#/exercicios/fisica/newton", ".exercise")

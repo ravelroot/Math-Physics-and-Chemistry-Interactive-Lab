@@ -14,7 +14,7 @@ $ \lambda_{\max}=\frac{2,898\cdot10^{-3}}{T},\qquad L=4\pi R^2\sigma T^4
 ## Vida e morte das estrelas
 Uma estrela é um equilíbrio: a gravidade aperta e a fusão empurra. Quando o combustível acaba, a massa decide o fim: anã branca, estrela de nêutrons ou buraco negro.
 $ t_{\text{vida}}\approx10^{10}\left(\frac{M_\odot}{M}\right)^{2,5}\ \text{anos}
-% x -1.2;1.6 | y -5;11.5 | eixos Massa (log, em sóis);Duração (log, anos) | mover m;0;-1;1.5;0.02;Massa, em potência de 10 | curva 10-2.5*x # azul; grosso | ponto m;10-2.5*m # ouro; grosso | texto m;4;{10^m<0.5 ? "anã branca de hélio" : 10^m<8 ? "anã branca" : 10^m<25 ? "estrela de nêutrons" : "buraco negro"} # laranja; grosso | fala Massa: {10^m|2} vezes a do Sol. Ela vive cerca de {10^(10-2.5*m-9)|3} bilhões de anos. Quanto maior, mais curta a vida.
+% x -1.2;1.6 | y -5;13.5 | eixos Massa (log, em sóis);Duração (log, anos) | mover m;0;-1;1.5;0.02;Massa, em potência de 10 | curva 10-2.5*x # azul; grosso | ponto m;10-2.5*m # ouro; grosso | texto m;4;{10^m<0.5 ? "anã branca de hélio" : 10^m<8 ? "anã branca" : 10^m<25 ? "estrela de nêutrons" : "buraco negro"} # laranja; grosso | fala Massa: {10^m|2} vezes a do Sol. Ela vive cerca de {10^(10-2.5*m-9)|3} bilhões de anos. Quanto maior, mais curta a vida.
 ? Uma estrela tem 4 massas solares. Quanto vive?
 - Aplique. :: 10^{10}\cdot4^{-2,5}
 * 312 milhões de anos

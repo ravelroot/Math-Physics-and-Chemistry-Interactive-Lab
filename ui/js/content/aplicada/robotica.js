@@ -5,7 +5,7 @@ export default String.raw`
 ## Cinemática direta
 Dados os ângulos das juntas, onde está a mão? Basta somar os braços, girando cada um.
 $ x=\ell_1\cos\theta_1+\ell_2\cos(\theta_1+\theta_2)
-% x -3.6;3.6 | y -1;3.6 | eq | eixos limpo | mover a;50;0;180;1;Ombro;° | mover b;-60;-150;150;1;Cotovelo;° | arco 0;0;3.4;0;pi # escuro; tracejado | seg 0;0;1.9*cosd(a);1.9*sind(a) # azul; grosso | seg 1.9*cosd(a);1.9*sind(a);1.9*cosd(a)+1.5*cosd(a+b);1.9*sind(a)+1.5*sind(a+b) # laranja; grosso | ponto 0;0 # branco; grosso | ponto 1.9*cosd(a);1.9*sind(a) # branco; grosso | ponto 1.9*cosd(a)+1.5*cosd(a+b);1.9*sind(a)+1.5*sind(a+b) # ouro; grosso; nome mão | fala A mão está em ({1.9*cosd(a)+1.5*cosd(a+b)|2}; {1.9*sind(a)+1.5*sind(a+b)|2}).
+% x -3.6;3.6 | y -1.6;3.6 | eq | eixos limpo | mover a;50;0;180;1;Ombro;° | mover b;-60;-150;150;1;Cotovelo;° | arco 0;0;3.4;0;pi # escuro; tracejado | seg 0;0;1.9*cosd(a);1.9*sind(a) # azul; grosso | seg 1.9*cosd(a);1.9*sind(a);1.9*cosd(a)+1.5*cosd(a+b);1.9*sind(a)+1.5*sind(a+b) # laranja; grosso | ponto 0;0 # branco; grosso | ponto 1.9*cosd(a);1.9*sind(a) # branco; grosso | ponto 1.9*cosd(a)+1.5*cosd(a+b);1.9*sind(a)+1.5*sind(a+b) # ouro; grosso; nome mão | fala A mão está em ({1.9*cosd(a)+1.5*cosd(a+b)|2}; {1.9*sind(a)+1.5*sind(a+b)|2}).
 ? Braços de 1 m com ângulos 90° e −90°. Onde está a mão?
 - Some. :: (0+1;1+0)
 * $(1;1)$

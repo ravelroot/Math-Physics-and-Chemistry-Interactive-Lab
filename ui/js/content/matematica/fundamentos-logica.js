@@ -14,7 +14,7 @@ $ (P\Rightarrow Q)\iff(\lnot Q\Rightarrow\lnot P)
 ## Tamanhos do infinito
 Há tantos pares quantos naturais. Mas os reais são **mais**: Cantor mostrou que qualquer lista deixa um de fora.
 $ |\mathbb N|=|\mathbb Z|=|\mathbb Q|=\aleph_0<|\mathbb R|=2^{\aleph_0}
-% x -0.6;10 | y -0.6;6.4 | eixos nao | atos p;1.6;Suponha uma lista com todos os números entre 0 e 1.;Olhe a diagonal.;Troque cada algarismo dela.;O número novo difere do 1º na 1ª casa, do 2º na 2ª…;Ele não está na lista. Nenhuma lista basta. | cada i;0;4 > cada j;0;7 > texto 1.6+j;5.6-i;{(i*7+j*3+i*j)%10|0} # cor i==j&&p>=1 ? "ouro" : "claro"; grosso | cada i;0;4 > texto 0.3;5.6-i;0, # claro; grosso | texto 0.3;0;0, # laranja; grosso; se p>=2 | cada j;0;4 > texto 1.6+j;0;{((j*7+j*3+j*j)%10+1)%10|0} # laranja; grosso; se p>=2
+% x -0.6;10 | y -0.6;6.4 | eixos nao | atos p;2;Suponha uma lista com todos os números entre 0 e 1.;Olhe a diagonal.;Troque cada algarismo dela.;O número novo difere do 1º na 1ª casa, do 2º na 2ª…;Ele não está na lista. Nenhuma lista basta. | cada i;0;4 > cada j;0;7 > texto 1.6+j;5.6-i;{(i*7+j*3+i*j)%10|0} # cor i==j&&p>=1 ? "ouro" : "claro"; grosso; se p>=i*0.14 | cada i;0;4 > texto 0.3;5.6-i;0, # claro; grosso; se p>=i*0.14 | cada j;0;4 > circ 1.6+j;5.72-j;0.36 # ouro; se p>=1+j*0.18&&p<3 | texto 0.3;0;0, # laranja; grosso; se p>=2 | cada j;0;4 > texto 1.6+j;0;{((j*7+j*3+j*j)%10+1)%10|0} # laranja; grosso; se p>=2+j*0.18 | circ 1.6+floor(5*p-15);5.72-floor(5*p-15);0.36 # ouro; se p>=3&&p<4 | circ 1.6+floor(5*p-15);0.12;0.36 # laranja; se p>=3&&p<4 | ret 4.5;0.12;9.6;0.95 # rosa; se p>=4
 ? O hotel de infinitos quartos está cheio e chega mais um hóspede. Cabe?
 - Todos mudam para o quarto seguinte. :: n\to n+1
 * Sim, no quarto 1

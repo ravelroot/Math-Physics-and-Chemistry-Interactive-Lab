@@ -27,6 +27,19 @@ export class Pen {
     this.context.clearRect(0, 0, w, height);
   }
 
+  measure(value, { size = 15, weight = 400, face = "Public Sans" } = {}) {
+    this.context.font = `${weight} ${size}px "${face}", "Segoe UI", sans-serif`;
+    return this.context.measureText(value).width;
+  }
+
+  beneath(run) {
+    this.under = true;
+    this.context.globalCompositeOperation = "destination-over";
+    run();
+    this.context.globalCompositeOperation = "source-over";
+    this.under = false;
+  }
+
   text(value, x, y, { size = 15, color = INK, align = "left", weight = 400, base = "alphabetic", face = "Public Sans", halo, fit = false } = {}) {
     const c = this.context;
     c.font = `${weight} ${size}px "${face}", "Segoe UI", sans-serif`;
@@ -38,14 +51,16 @@ export class Pen {
     }
     c.textAlign = align;
     c.textBaseline = base;
-    if (halo) {
+    const outline = () => {
       c.strokeStyle = halo;
       c.lineWidth = 5;
       c.lineJoin = "round";
       c.strokeText(value, x, y);
-    }
+    };
+    if (halo && !this.under) outline();
     c.fillStyle = color;
     c.fillText(value, x, y);
+    if (halo && this.under) outline();
     return c.measureText(value).width;
   }
 

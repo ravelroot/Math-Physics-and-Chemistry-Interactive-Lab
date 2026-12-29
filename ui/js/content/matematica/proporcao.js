@@ -39,7 +39,7 @@ Com três ou mais grandezas, compare cada uma com a que você procura, uma por v
 $ \frac{x}{x_0}=\frac{a}{a_0}\cdot\frac{b_0}{b}
 @ a | grandeza direta: mais produção, mais dias
 @ b | grandeza inversa: mais máquinas, menos dias
-% x 0;12 | y 0;16 | eixos Máquinas;Dias | mover m;5;1;12;1;Máquinas | mover p;1200;400;2400;100;Peças pedidas | curva p/100*4/x*0.75;0.6;12 # azul | ponto m;p*3/(100*m) # ouro; nome {p*3/(100*m)|1} dias | fala Com {m|0} máquinas, {p|0} peças saem em {p*3/(100*m)|1} dias. Mais peças sobem a curva, mais máquinas andam para a direita.
+% x 0;12.6 | y 0;26 | eixos Máquinas;Dias | mover m;5;3;12;1;Máquinas | mover p;1200;400;2400;100;Peças pedidas | curva p*3/(100*x);0.6;12.6 # azul | ponto m;p*3/(100*m) # ouro; nome {p*3/(100*m)|1} dias | fala Com {m|0} máquinas, {p|0} peças saem em {p*3/(100*m)|1} dias. Mais peças sobem a curva, mais máquinas andam para a direita.
 ? Oito máquinas fazem 1.600 peças em 6 dias. Quantos dias 12 máquinas levam para 2.400 peças?
 - Peças são diretas: multiplique por $\frac{2400}{1600}$. :: 6\cdot\frac{2400}{1600}=9
 - Máquinas são inversas: multiplique por $\frac{8}{12}$. :: 9\cdot\frac{8}{12}=6

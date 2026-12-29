@@ -48,7 +48,7 @@ export function circuito(first = "serie") {
       pen.rect(left - 16, y - 12, 32, 24, PANEL);
       pen.line([[left - 24, y - 9], [left + 24, y - 9]], { color: INK, width: 3 });
       pen.line([[left - 12, y + 9], [left + 12, y + 9]], { color: INK, width: 6 });
-      pen.text(`${state.u} V`, left - 32, y + 5, { align: "right", weight: 650 });
+      pen.text(`${state.u} V`, left - 32, y + 5, { align: "right", weight: 650, fit: true });
     },
     caption() { const flow = solve(); return state.kind === "serie" ? `Um caminho só: a mesma corrente, ${decimal(flow.i)} A, passa nos dois. A tensão se divide. Resistência total: ${decimal(flow.r)} Ω.` : `Dois caminhos: ${decimal(flow.i1)} A em um e ${decimal(flow.i2)} A no outro, ${decimal(flow.i)} A no total. Resistência total: ${decimal(flow.r)} Ω, menor que a menor delas.`; },
   };
@@ -89,7 +89,7 @@ export function lente(first = "convergente") {
       ray([ox, oy], PINK);
       pen.arrow(tip[0], oy, tip[0], tip[1], { color: INK, width: 5 });
       pen.text("objeto", tip[0], oy + 22, { align: "center", size: 13, color: SOFT });
-      if (end && Math.abs(end[0]) < 4 * pen.w) { pen.arrow(end[0], oy, end[0], end[1], { color: GOLD, width: 5, dash: q < 0 ? [7, 5] : undefined }); pen.text("imagem", end[0], oy + (a < 0 ? -12 : 22), { align: "center", size: 13, color: GOLD }); }
+      if (end && Math.abs(end[0]) < 4 * pen.w) { pen.arrow(end[0], oy, end[0], end[1], { color: GOLD, width: 5, dash: q < 0 ? [7, 5] : undefined }); pen.text("imagem", end[0], oy + (a < 0 ? -12 : Math.abs(end[0] - tip[0]) < 60 ? 40 : 22), { align: "center", size: 13, color: GOLD }); }
     },
     caption() { const { q, a } = image(); return Number.isFinite(q) ? `Imagem ${q > 0 ? "real" : "virtual"}, ${a > 0 ? "direita" : "invertida"} e ${Math.abs(a) > 1.005 ? "maior" : Math.abs(a) < 0.995 ? "menor" : "do mesmo tamanho"}: p' = ${decimal(q)} e aumento ${decimal(a)}.` : "Objeto no foco: os raios saem paralelos e a imagem vai para o infinito."; },
   };

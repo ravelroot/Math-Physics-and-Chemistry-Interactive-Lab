@@ -5,7 +5,7 @@ export default String.raw`
 ## Poisson
 Conta coisas raras num intervalo: ligações por hora, defeitos por metro, gols por jogo.
 $ P(X=k)=\frac{\lambda^ke^{-\lambda}}{k!}
-% x -0.6;15.6 | y 0;0.42 | eixos Ocorrências;Probabilidade | mover L;3;0.5;10;0.1;Média λ | barras L^n*exp(-L)/fact(n);0;15 # azul | vert L # ouro; tracejado; nome média | fala Chance de nenhuma: {100*exp(-L)|1}%. Chance de exatamente 3: {100*L^3*exp(-L)/6|1}%. Média e variância são iguais.
+% x -0.6;15.6 | y 0;max(0.2,1.2*L^g*exp(-L)/fact(g)) | eixos Ocorrências;Probabilidade | mover L;3;0.5;10;0.1;Média λ | var g;floor(L) | barras L^n*exp(-L)/fact(n);0;15 # azul | vert L # ouro; tracejado; nome média | fala Chance de nenhuma: {100*exp(-L)|1}%. Chance de exatamente 3: {100*L^3*exp(-L)/6|1}%. Média e variância são iguais.
 ? Chegam 2 clientes por minuto. Qual a chance de não chegar nenhum em 1 minuto?
 - Poisson com $k=0$. :: e^{-2}
 * 13,5%

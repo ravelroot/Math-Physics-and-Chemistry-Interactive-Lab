@@ -4,9 +4,11 @@ import { AREAS } from "../ui/js/content/areas.js";
 import { compile, evaluate, scope } from "../ui/js/engine/expr.js";
 import { planeModel, spaceModel } from "../ui/js/engine/figure.js";
 import { LEVELS, parseLesson } from "../ui/js/engine/lesson.js";
+import { parsePlane } from "../ui/js/engine/plane.js";
+import { parseSpace } from "../ui/js/engine/space.js";
 import { template } from "../ui/js/engine/template.js";
 import { special } from "../ui/js/figures/index.js";
-import { exercisePlayer, renderTex } from "./apoio.js";
+import { exercisePlayer, influence, renderTex } from "./apoio.js";
 
 const PAGES = new Set(["periodica", "molar"]);
 const only = process.env.MODULO;
@@ -25,8 +27,19 @@ function check(source) {
   assert.ok(Math.abs(left - right) <= Math.max(1e-9, Math.abs(right) * 0.006), `${source}: deu ${left}, esperava ${right}`);
 }
 
+function useful(scene) {
+  const names = influence(scene);
+  if (scene.clock) assert.ok(names.has(scene.clock.name), `o play muda "${scene.clock.name}", que não aparece no desenho`);
+  for (const { key, label, kind, min, max, options } of scene.controls) {
+    const value = scene.state[key];
+    assert.ok(names.has(key), `o ajuste "${label}" não muda o desenho`);
+    assert.ok(kind === "range" ? value >= min && value <= max : options.some(([option]) => option === value), `valor inicial de "${label}" fora dos limites`);
+  }
+}
+
 async function watch({ kind, source, args }) {
   if (PAGES.has(kind)) return;
+  if (source) useful((kind === "plane" ? parsePlane : parseSpace)(source));
   exercisePlayer(kind === "plane" ? planeModel(source) : kind === "space" ? spaceModel(source) : await special(kind, args));
 }
 

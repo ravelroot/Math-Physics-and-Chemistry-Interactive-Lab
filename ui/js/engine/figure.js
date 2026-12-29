@@ -34,6 +34,7 @@ export function planeModel(source) {
     state: scene.state, controls: scene.controls, ratio: scene.settings.razao ?? 2.1, play: timeline(scene),
     prepare: () => derive(scene), draw: (pen) => drawPlane(pen, scene), caption: () => speech(scene), spoken: Boolean(scene.caption || scene.acts),
     drag: scene.drags.length ? (px, py, begin) => dragPlane(scene, px, py, begin) : null,
+    held: scene.controls.length > 0 || scene.drags.some(([x, , y]) => scene.clock && [x, y].includes(scene.clock.name)),
   };
 }
 
@@ -45,13 +46,13 @@ export function spaceModel(source) {
   const turn = (seconds) => { if (!scene.settings.parado) camera.goal.azimuth += seconds * 0.32; };
   return {
     state: scene.state, controls: scene.controls, ratio: scene.settings.razao ?? 2.1, camera,
-    play: play ? { ...play, step: turn } : { step: turn },
-    prepare: () => derive(scene), draw: (pen) => paintSpace(pen, buildSpace(scene), camera), caption: () => speech(scene), spoken: Boolean(scene.caption || scene.acts),
+    play: Object.assign(play ?? {}, { step: turn }),
+    prepare: () => derive(scene), draw: (pen) => paintSpace(pen, buildSpace(scene), camera, scene.places), caption: () => speech(scene), spoken: Boolean(scene.caption || scene.acts),
   };
 }
 
 export function createFigure(model, label) {
-  const { state, controls = [], ratio = 2.1, play, camera, drag } = model;
+  const { state, controls = [], ratio = 2.1, play, camera, drag, held: stops = controls.length > 0 } = model;
   const canvas = h("canvas", { role: "img", "aria-label": label });
   canvas.style.aspectRatio = String(ratio);
   const pen = new Pen(canvas);
@@ -67,25 +68,32 @@ export function createFigure(model, label) {
   let waiting = false;
   let last = 0;
   let spoken = "";
+  let longest = 0;
 
-  const fields = controls.map((control) => createField(control, state, () => { if (seekable) stop(); paint(true); }));
+  const fields = controls.map((control) => createField(control, state, () => { if (seekable && (!play.key || play.key === control.key)) stop(); paint(true); }));
   const dressSpeed = () => { speedButton.textContent = `${decimal(speed, 1)}×`; };
 
-  function paint(sync = false) {
-    model.prepare?.();
+  function tell(sync) {
     if (sync) fields.forEach((field, i) => {
       field.node.hidden = controls[i].when ? !controls[i].when() : false;
       field.sync();
     });
+    if (seekable) track.value = play.get() * 1000;
+    const next = model.caption?.() ?? "";
+    if (next === spoken) return;
+    spoken = next;
+    words.textContent = next;
+    if (!playing || next.length <= longest) return;
+    longest = next.length;
+    words.style.minHeight = `${words.offsetHeight}px`;
+  }
+
+  function paint(sync = false) {
+    model.prepare?.();
     pen.begin();
     if (!pen.w) return;
     model.draw(pen);
-    if (seekable) track.value = play.get() * 1000;
-    const next = model.caption?.() ?? "";
-    if (next !== spoken) {
-      spoken = next;
-      words.textContent = next;
-    }
+    tell(sync);
   }
 
   function loop(now) {
@@ -144,7 +152,11 @@ export function createFigure(model, label) {
     last = performance.now();
     schedule();
   }, { rootMargin: "120px" }).observe(canvas);
-  new ResizeObserver(() => visible && paint(true)).observe(canvas);
+  new ResizeObserver(() => {
+    words.style.minHeight = "";
+    longest = 0;
+    if (visible) paint(true);
+  }).observe(canvas);
 
   let held = null;
   const place = (event) => { const box = canvas.getBoundingClientRect(); return [event.clientX - box.left, event.clientY - box.top]; };
@@ -155,7 +167,7 @@ export function createFigure(model, label) {
       held = place(event);
       figure.classList.add("started");
       if (drag) {
-        if (seekable && controls.length) stop();
+        if (seekable && stops) stop();
         drag(...held, true);
         paint(true);
       }
@@ -173,7 +185,7 @@ export function createFigure(model, label) {
       }
       held = next;
     });
-    canvas.addEventListener("pointerup", () => { held = null; });
+    for (const name of ["pointerup", "pointercancel"]) canvas.addEventListener(name, () => { held = null; });
   }
 
   const bar = play && h("div", { class: "player" }, toggleButton, seekable ? track : h("span", { class: "player-note" }, camera ? "Arraste a figura para girar" : "Animação contínua"), speedButton);
@@ -184,6 +196,8 @@ export function createFigure(model, label) {
   if (play?.marks > 1) track.style.setProperty("--marks", play.marks);
   dressSpeed();
   dress();
+  model.prepare?.();
+  tell(true);
   return figure;
 }
 

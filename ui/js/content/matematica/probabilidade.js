@@ -39,7 +39,7 @@ $ P(A\mid B)=\frac{P(B\mid A)\,P(A)}{P(B)}
 Conta os sucessos em $n$ tentativas iguais e independentes, como caras em lançamentos de moeda ou peças com defeito num lote.
 $ P(X=k)=\binom nk p^k(1-p)^{n-k}
 $ E(X)=np
-% x -0.8;20.8 | y 0;0.42 | eixos Sucessos k;Probabilidade | mover N;20;1;20;1;Tentativas n | mover p;0.5;0.05;0.95;0.05;Chance p | barras comb(N,n)*p^n*(1-p)^(N-n);0;20 # azul | vert N*p # ouro; tracejado; nome média {N*p|1} | fala Com {N|0} tentativas e chance {100*p|0}%, o número esperado de sucessos é {N*p|1}, com desvio de {sqrt(N*p*(1-p))|2}.
+% x -0.8;20.8 | y 0;max(0.25,1.2*comb(N,g)*p^g*(1-p)^(N-g)) | eixos Sucessos k;Probabilidade | mover N;20;1;20;1;Tentativas n | mover p;0.5;0.05;0.95;0.05;Chance p | var g;min(N,floor((N+1)*p)) | barras comb(N,n)*p^n*(1-p)^(N-n);0;20 # azul | vert N*p # ouro; tracejado; nome média {N*p|1} | fala Com {N|0} tentativas e chance {100*p|0}%, o número esperado de sucessos é {N*p|1}, com desvio de {sqrt(N*p*(1-p))|2}.
 ? Numa prova de 5 testes com 4 opções, qual a chance de acertar exatamente 2 no chute?
 - Escolha quais. :: \binom52=10
 - Multiplique as chances. :: 10\cdot0,25^2\cdot0,75^3\approx0,264

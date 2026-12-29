@@ -36,7 +36,7 @@ $ \lim\frac{f(x)}{g(x)}=\lim\frac{f'(x)}{g'(x)}
 ## Método de Newton
 Para achar onde a curva corta o eixo, siga a tangente até o eixo e repita a partir dali. Em poucos passos os dígitos certos dobram.
 $ x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)}
-% x 0;4 | y -3;9 | mover s;3.6;1;3.9;0.05;Chute inicial | var a;s-(s^2-2)/(2*s) | var b;a-(a^2-2)/(2*a) | var c;b-(b^2-2)/(2*b) | curva x^2-2 # azul; nome x² − 2 | seg s;s^2-2;a;0 # laranja | seg a;0;a;a^2-2 # cinza; tracejado | seg a;a^2-2;b;0 # ouro | seg b;0;b;b^2-2 # cinza; tracejado | ponto s;s^2-2 # laranja | ponto a;0 # ouro | ponto b;0 # rosa | fala Chute {s|2}, depois {a|4}, {b|5}, {c|6}. O alvo é a raiz de 2, perto de 1,414214.
+% x 0;4 | y -3;14 | mover s;3.6;1;3.9;0.05;Chute inicial | var a;s-(s^2-2)/(2*s) | var b;a-(a^2-2)/(2*a) | var c;b-(b^2-2)/(2*b) | curva x^2-2 # azul; nome x² − 2 | seg s;s^2-2;a;0 # laranja | seg a;0;a;a^2-2 # cinza; tracejado | seg a;a^2-2;b;0 # ouro | seg b;0;b;b^2-2 # cinza; tracejado | ponto s;s^2-2 # laranja | ponto a;0 # ouro | ponto b;0 # rosa | fala Chute {s|2}, depois {a|4}, {b|5}, {c|6}. O alvo é a raiz de 2, perto de 1,414214.
 ? Faça um passo de Newton para $\sqrt{10}$ começando em 3.
 - Use $f(x)=x^2-10$. :: x_1=3-\frac{9-10}{6}
 - Calcule. :: 3,1667

@@ -1,5 +1,6 @@
 import { decimal } from "../core/format.js";
 import { compile } from "./expr.js";
+import { Labels } from "./labels.js";
 import { FAINT, GOLD, INK, PANEL, SERIES, SOFT } from "./pen.js";
 import { eachItem, parseScene, tint } from "./scene.js";
 
@@ -55,7 +56,9 @@ function niceStep(span, room) {
   return base * [1, 2, 5, 10].find((k) => k * base >= rough * 0.999);
 }
 
-function createFrame(pen, { settings, state }) {
+const FOOT = 26;
+
+function createFrame(pen, { settings, state, items }) {
   const read = ([a, b]) => [a(state), b(state)];
   let [x0, x1] = read(settings.x ?? [() => -5, () => 5]);
   let [y0, y1] = read(settings.y ?? [() => -3, () => 3]);
@@ -65,32 +68,52 @@ function createFrame(pen, { settings, state }) {
     [x0, x1] = grow(x0, x1, pen.w);
     [y0, y1] = grow(y0, y1, pen.h);
   }
-  const [sx, sy] = [pen.w / (x1 - x0), pen.h / (y1 - y0)];
-  return { x0, x1, y0, y1, sx, sy, X: (x) => (x - x0) * sx, Y: (y) => pen.h - (y - y0) * sy, at: (x, y) => [(x - x0) * sx, pen.h - (y - y0) * sy], from: (px, py) => [x0 + px / sx, y0 + (pen.h - py) / sy] };
+  const numbered = !settings.eq && !settings.eixos?.mode && y0 >= 0 && !items.some(({ key }) => key === "mapa");
+  const floor = numbered ? pen.h - FOOT : pen.h;
+  const [sx, sy] = [pen.w / (x1 - x0), floor / (y1 - y0)];
+  return { x0, x1, y0, y1, sx, sy, floor, X: (x) => (x - x0) * sx, Y: (y) => floor - (y - y0) * sy, at: (x, y) => [(x - x0) * sx, floor - (y - y0) * sy], from: (px, py) => [x0 + px / sx, y0 + (floor - py) / sy] };
 }
 
-function axes(pen, frame, { mode, names: [horizontal, vertical] } = { mode: "", names: [] }) {
+const NO_AXES = { mode: "", names: [] };
+
+function nameAxes(pen, frame, labels, { mode, names: [horizontal, vertical] } = NO_AXES) {
+  if (mode === "nao") return;
+  const [ox, oy] = [Math.min(pen.w - 1, Math.max(1, frame.X(0))), Math.min(frame.floor - 1, Math.max(1, frame.Y(0)))];
+  const style = { size: pen.small ? 12 : 13.5, weight: 600, halo: PANEL };
+  const [right, left] = [[ox + 10, 18, "left"], [ox - 10, 18, "right"]];
+  const high = oy > pen.h - 24 ? oy - 24 : oy - 9;
+  if (vertical) labels.put(vertical, ox > pen.w - 90 ? [left, right] : [right, left], style);
+  if (horizontal) labels.put(horizontal, [[pen.w - 12, high, "right"], [12, high, "left"]], style);
+}
+
+function axes(pen, frame, labels, { mode } = NO_AXES) {
   if (mode === "nao") return;
   const { x0, x1, y0, y1, X, Y } = frame;
-  const [ox, oy] = [Math.min(pen.w - 1, Math.max(1, X(0))), Math.min(pen.h - 1, Math.max(1, Y(0)))];
+  const [ox, oy] = [Math.min(pen.w - 1, Math.max(1, X(0))), Math.min(frame.floor - 1, Math.max(1, Y(0)))];
   const [stepX, stepY] = [niceStep(x1 - x0, pen.w / 90), niceStep(y1 - y0, pen.h / 56)];
   const size = pen.small ? 11 : 12.5;
   const marks = mode !== "limpo" && mode !== "base";
   const upright = mode !== "reta" && mode !== "base";
-  for (let k = Math.ceil(x0 / stepX); k * stepX <= x1; k++) {
-    const x = X(k * stepX);
-    if (marks) pen.line(upright ? [[x, 0], [x, pen.h]] : [[x, oy - 6], [x, oy + 6]], { color: FAINT, width: 1, alpha: upright ? 0.32 : 1 });
-    if (marks && (k !== 0 || !upright) && x > 16 && x < pen.w - 16) pen.text(decimal(k * stepX, 3), x, oy > pen.h - 24 ? oy - 7 : oy + 16, { size, color: SOFT, align: "center", halo: PANEL });
-  }
-  for (let k = Math.ceil(y0 / stepY); upright && k * stepY <= y1; k++) {
-    const y = Y(k * stepY);
-    if (marks) pen.line([[0, y], [pen.w, y]], { color: FAINT, width: 1, alpha: 0.32 });
-    if (marks && k !== 0 && y > 14 && y < pen.h - 10) pen.text(decimal(k * stepY, 3), ox < 44 ? ox + 7 : ox - 7, y + 4, { size, color: SOFT, align: ox < 44 ? "left" : "right", halo: PANEL });
-  }
-  pen.line([[0, oy], [pen.w, oy]], { color: SOFT, width: 1.4 });
-  if (upright) pen.line([[ox, 0], [ox, pen.h]], { color: SOFT, width: 1.4 });
-  if (horizontal) pen.text(horizontal, pen.w - 12, oy > pen.h - 24 ? oy - 24 : oy - 9, { size: size + 1, align: "right", weight: 600, halo: PANEL });
-  if (vertical) pen.text(vertical, ox > pen.w - 90 ? ox - 10 : ox + 10, 18, { size: size + 1, weight: 600, align: ox > pen.w - 90 ? "right" : "left", halo: PANEL });
+  const style = { size, color: SOFT, halo: PANEL };
+  const steps = (from, to, step) => Array.from({ length: Math.max(0, Math.floor(to / step) - Math.ceil(from / step) + 1) }, (_, i) => Math.ceil(from / step) + i);
+  const [across, up] = [steps(x0, x1, stepX), upright ? steps(y0, y1, stepY) : []];
+  pen.beneath(() => {
+    if (marks) {
+      for (const k of across) {
+        const x = X(k * stepX);
+        if ((k !== 0 || !upright) && x > 16 && x < pen.w - 16) labels.spare(decimal(k * stepX, 3), [x, oy > pen.h - 24 ? oy - 7 : oy + 16, "center"], style);
+      }
+      for (const k of up) {
+        const y = Y(k * stepY);
+        if (k !== 0 && y > 14 && y < frame.floor - 10) labels.spare(decimal(k * stepY, 3), [ox < 44 ? ox + 7 : ox - 7, y + 4, ox < 44 ? "left" : "right"], style);
+      }
+    }
+    pen.line([[0, oy], [pen.w, oy]], { color: SOFT, width: 1.4 });
+    if (upright) pen.line([[ox, 0], [ox, frame.floor]], { color: SOFT, width: 1.4 });
+    if (!marks) return;
+    for (const x of across.map((k) => X(k * stepX))) pen.line(upright ? [[x, 0], [x, frame.floor]] : [[x, oy - 6], [x, oy + 6]], { color: FAINT, width: 1, alpha: upright ? 0.32 : 1 });
+    for (const y of up.map((k) => Y(k * stepY))) pen.line([[0, y], [pen.w, y]], { color: FAINT, width: 1, alpha: 0.32 });
+  });
 }
 
 const LIMIT = 1e5;
@@ -241,7 +264,7 @@ const PAINT = {
     const r = style.thick ? 9 : style.thin ? 3.2 : 6;
     if (style.hollow) pen.dot(x, y, r, { fill: PANEL, stroke: style.color, width: 2.5 });
     else pen.dot(x, y, r, { fill: style.color, stroke: PANEL, width: 1.5, alpha: style.alpha });
-    return [x + r + 5, y - r - 3];
+    return [[x + r + 5, y - r - 3], [x - r - 5, y - r - 3, "right"], [x + r + 5, y + r + 13], [x - r - 5, y + r + 13, "right"]];
   },
   seta(pen, frame, args, style, state) {
     const [x1, y1, x2, y2] = args.map((run) => run(state));
@@ -325,13 +348,13 @@ const PAINT = {
   },
   vert(pen, frame, [run], style, state) {
     const x = frame.X(run(state));
-    pen.line([[x, 0], [x, pen.h]], style);
-    return [x + 7, 34];
+    pen.line([[x, 0], [x, frame.floor]], style);
+    return [[x + 7, 34], [x - 7, 34, "right"]];
   },
   horiz(pen, frame, [run], style, state) {
     const y = frame.Y(run(state));
     pen.line([[0, y], [pen.w, y]], style);
-    return [pen.w - 10, y - 8, "right"];
+    return [[pen.w - 10, y - 8, "right"], [pen.w - 10, y + 18, "right"], [10, y - 8], [10, y + 18]];
   },
   pontos(pen, frame, [run, from, to], style, state) {
     for (let n = Math.round(from(state)); n <= to(state) + 1e-9; n++) {
@@ -349,9 +372,7 @@ const PAINT = {
       pen.rect(x - width / 2, Math.min(y, zero), width, Math.abs(zero - y), style.color, 0.85);
     }
   },
-  texto(pen, frame, [px, py, words], style, state) {
-    pen.text(words(state), frame.X(px(state)), frame.Y(py(state)), { color: style.color, align: "center", size: style.thick ? (pen.small ? 17 : 22) : pen.small ? 12.5 : 15, weight: style.thick ? 650 : 500, face: style.thick ? "Inter" : "Public Sans", halo: PANEL, fit: true });
-  },
+  texto: (pen, frame, [px, py], style, state) => [[frame.X(px(state)), frame.Y(py(state)), "center"]],
   campo(pen, frame, [fx, fy], style, state) {
     const step = Math.max(34, pen.w / 22);
     const arrows = [];
@@ -443,7 +464,7 @@ function side(a, b) {
   const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
   const size = Math.hypot(dx, dy) || 1;
   const [nx, ny] = dx < 0 ? [-dy, dx] : [dy, -dx];
-  return [(a[0] + b[0]) / 2 + (nx / size) * 16, (a[1] + b[1]) / 2 + (ny / size) * 16 + 5, "center"];
+  return [16, -16].map((far) => [(a[0] + b[0]) / 2 + (nx / size) * far, (a[1] + b[1]) / 2 + (ny / size) * far + 5, "center"]);
 }
 
 function polygon(pen, points, style) {
@@ -455,13 +476,13 @@ function polygon(pen, points, style) {
 
 const LISTED = new Set(["curva", "param", "implicita", "edo", "pontos", "barras", "area", "entre", "riemann", "tangente"]);
 
-function legend(pen, entries) {
-  if (!entries.length) return;
-  const size = pen.small ? 12.5 : 14.5;
+function legend(pen, labels, entries) {
+  const style = { size: pen.small ? 12.5 : 14.5, weight: 500, halo: PANEL };
   entries.forEach(([color, words], i) => {
-    const y = 24 + i * (size + 9);
-    const wide = pen.text(words, pen.w - 16, y, { size, weight: 500, halo: PANEL, align: "right" });
-    pen.rect(pen.w - 38 - wide, y - size * 0.45, 14, 4, color);
+    const box = labels.box(words, [pen.w - 16, 24 + i * (style.size + 9), "right"], style);
+    labels.write(words, box, style);
+    pen.rect(box.left - 22, box.base - style.size * 0.45, 14, 4, color);
+    labels.keep({ ...box, left: box.left - 22, right: box.left });
   });
 }
 
@@ -470,9 +491,9 @@ export function drawPlane(pen, scene) {
   const frame = createFrame(pen, scene);
   frame.h = pen.h;
   scene.frame = frame;
-  const heat = scene.items.some((item) => item.key === "mapa");
-  if (!heat) axes(pen, frame, settings.eixos);
-  const names = [];
+  const labels = new Labels(pen, scene.places);
+  const [listed, texts, names] = [[], [], []];
+  const small = pen.small ? 12.5 : 15;
   let turn = 0;
   let previous = null;
   eachItem(scene, (item) => {
@@ -480,20 +501,26 @@ export function drawPlane(pen, scene) {
     const color = tint(item, state) ?? (LISTED.has(item.key) ? SERIES[(turn - 1) % SERIES.length] : INK);
     const alpha = item.alpha ? Math.min(1, Math.max(0, item.alpha(state))) : 1;
     const style = { color, width: item.thin ? 1.4 : item.thick ? 5 : 2.6, dash: item.dashed ? [7, 6] : [], alpha, soft: item.alpha ? alpha : 0.3, filled: item.filled, hollow: item.hollow, thick: item.thick, thin: item.thin };
-    const spot = PAINT[item.key](pen, frame, item.args, style, state);
-    if (item.name) {
-      const words = item.name(state);
-      if (LISTED.has(item.key)) {
-        if (item !== previous) names.push([color, words]);
-      } else if (spot) pen.text(words, spot[0], spot[1], { align: spot[2] ?? "left", size: pen.small ? 12.5 : 15, weight: 600, color: item.key === "fatia" || (item.filled && !item.alpha) ? INK : color, halo: item.key === "fatia" ? undefined : PANEL, fit: true });
+    const spots = PAINT[item.key](pen, frame, item.args, style, state);
+    if (item.key === "ponto" && item.name) {
+      const [x, y] = frame.at(...item.args.map((run) => run(state)));
+      labels.keep({ left: x - 7, right: x + 7, top: y - 7, bottom: y + 7 });
     }
+    if (item.key === "texto") texts.push([item.args[2](state), spots, { color, size: item.thick ? (pen.small ? 17 : 22) : small, weight: item.thick ? 650 : 500, face: item.thick ? "Inter" : "Public Sans", halo: PANEL }, item]);
+    else if (item.name && LISTED.has(item.key)) {
+      if (item !== previous) listed.push([color, item.name(state)]);
+    } else if (item.name && spots) names.push([item.name(state), Array.isArray(spots[0]) ? spots : [spots], { size: small, weight: 600, color: item.key === "fatia" || (item.filled && !item.alpha) ? INK : color, halo: item.key === "fatia" ? undefined : PANEL }, item]);
     previous = item;
   });
   for (const [nameX, , nameY] of scene.drags ?? []) {
     if (!nameY) continue;
     pen.dot(...frame.at(state[nameX], state[nameY]), 13, { fill: null, stroke: GOLD, width: 1.5, alpha: 0.8 });
   }
-  legend(pen, names);
+  legend(pen, labels, listed);
+  const bare = scene.items.some((item) => item.key === "mapa");
+  if (!bare) nameAxes(pen, frame, labels, settings.eixos);
+  for (const label of [...texts, ...names]) labels.put(...label);
+  if (!bare) axes(pen, frame, labels, settings.eixos);
 }
 
 export function dragPlane(scene, px, py, begin) {

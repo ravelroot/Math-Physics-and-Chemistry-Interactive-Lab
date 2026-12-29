@@ -5,7 +5,7 @@ export default String.raw`
 ## Ângulos de Euler
 Três giros seguidos: guinada, arfagem e rolagem. São fáceis de entender, mas quando a arfagem chega a 90° dois eixos se alinham e um movimento some: é a **trava de cardã**.
 $ R=R_z(\psi)\,R_y(\theta)\,R_x(\phi)
-%% alcance 7 | cam 0.7;0.4 | mover b;40;0;90;1;Arfagem;° | tempo t;0;6.2832;6 | curva 2.1*cos(u);2.1*sin(u);0;0;tau # azul; grosso | curva 1.7*sin(u)*0+1.7*cos(u)*cos(0);0;1.7*sin(u);0;tau # laranja; grosso | curva 1.3*cos(u)*sind(b);1.3*sin(u);1.3*cos(u)*cosd(b);0;tau # ouro; grosso | seta 0;0;0;0;0;2.5 # azul; nome guinada | seta 0;0;0;0;2.5;0 # laranja; nome arfagem | seta 0;0;0;2.3*cosd(b);0;-2.3*sind(b) # ouro; nome rolagem | fala {b>85 ? "Travou: guinada e rolagem giram em torno da mesma linha." : "Três eixos diferentes: três liberdades."} O ângulo entre os dois eixos é {90-b|0}°.
+%% alcance 7 | cam 0.7;0.4 | mover b;40;0;90;1;Arfagem;° | curva 2.1*cos(u);2.1*sin(u);0;0;tau # azul; grosso | curva 1.7*sin(u)*0+1.7*cos(u)*cos(0);0;1.7*sin(u);0;tau # laranja; grosso | curva 1.3*cos(u)*sind(b);1.3*sin(u);1.3*cos(u)*cosd(b);0;tau # ouro; grosso | seta 0;0;0;0;0;2.5 # azul; nome guinada | seta 0;0;0;0;2.5;0 # laranja; nome arfagem | seta 0;0;0;2.3*cosd(b);0;-2.3*sind(b) # ouro; nome rolagem | fala {b>85 ? "Travou: guinada e rolagem giram em torno da mesma linha." : "Três eixos diferentes: três liberdades."} O ângulo entre os dois eixos é {90-b|0}°.
 ? Quantas liberdades restam com a arfagem em 90°?
 - Dois eixos coincidem. :: 3-1
 * 2

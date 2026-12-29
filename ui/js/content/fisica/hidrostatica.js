@@ -5,7 +5,7 @@ export default String.raw`
 ## Pressão e densidade
 Pressão é força dividida por área. A mesma força numa área pequena fura. Numa grande, sustenta.
 $ p=\frac FA,\qquad\rho=\frac mV
-% x 0;105 | y 0;800 | eixos Área de apoio (cm²);Pressão (kPa) | mover A;40;5;100;1;Área;cm² | curva 5880/x;5;105 # azul | ponto A;5880/A # ouro; grosso; nome {5880/A|0} kPa | fala Uma pessoa de 60 kg apoiada em {A|0} cm² faz {5880/A|0} kPa. {A<10 ? "É um salto fino: marca o piso." : A>80 ? "É um tênis: pressão baixa." : ""}
+% x 0;105 | y 0;800 | eixos Área de apoio (cm²);Pressão (kPa) | mover A;40;8;100;1;Área;cm² | curva 5880/x;5;105 # azul | ponto A;5880/A # ouro; grosso; nome {5880/A|0} kPa | fala Uma pessoa de 60 kg apoiada em {A|0} cm² faz {5880/A|0} kPa. {A<10 ? "É um salto fino: marca o piso." : A>80 ? "É um tênis: pressão baixa." : ""}
 ? Uma caixa de 200 N apoia-se em 0,5 m². Qual a pressão?
 - Divida. :: \frac{200}{0,5}
 * 400 Pa

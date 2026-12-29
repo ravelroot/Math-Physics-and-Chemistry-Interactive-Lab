@@ -15,6 +15,9 @@ export function findModule(areaId, moduleId) {
 export async function loadLesson(areaId, moduleId) {
   if (!findModule(areaId, moduleId)) throw new RangeError("módulo desconhecido");
   const key = `${areaId}/${moduleId}`;
-  if (!lessons.has(key)) lessons.set(key, import(`./${areaId}/${moduleId}.js`).then(({ default: source }) => parseLesson(source)));
+  if (!lessons.has(key)) lessons.set(key, import(`./${areaId}/${moduleId}.js`).then(({ default: source }) => parseLesson(source)).catch((error) => {
+    lessons.delete(key);
+    throw error;
+  }));
   return lessons.get(key);
 }

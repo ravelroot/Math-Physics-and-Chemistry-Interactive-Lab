@@ -3,8 +3,10 @@ import { test } from "node:test";
 import { comma } from "../ui/js/core/dom.js";
 import { decimal, plainText, slug } from "../ui/js/core/format.js";
 import { FUNCTIONS, choose, compile, evaluate, gcd } from "../ui/js/engine/expr.js";
+import { Labels } from "../ui/js/engine/labels.js";
 import { parseLesson } from "../ui/js/engine/lesson.js";
 import { parsePlane } from "../ui/js/engine/plane.js";
+import { timeline } from "../ui/js/engine/scene.js";
 import { buildSpace, parseSpace } from "../ui/js/engine/space.js";
 import { template } from "../ui/js/engine/template.js";
 import { readGcode } from "../ui/js/figures/shapes.js";
@@ -13,6 +15,7 @@ import { LATTICES, lattice } from "../ui/js/science/lattices.js";
 import { MOLECULES, molecule } from "../ui/js/science/molecules.js";
 import { SOLIDS, platonic } from "../ui/js/science/solids.js";
 import { rank } from "../ui/js/views/search.js";
+import { fakePen } from "./apoio.js";
 
 const near = (value, wanted, slack = 1e-6) => assert.ok(Math.abs(value - wanted) <= slack, `${value}, esperava ${wanted}`);
 
@@ -111,4 +114,40 @@ test("busca prefere o começo do título e ignora acentos", () => {
   const list = ["Derivada parcial", "Regras de derivação", "Integral"].map((title) => ({ title, weight: 0, plain: plainText(title), wide: plainText(title) }));
   assert.deepEqual(rank(list, "DERIVA").map(({ title }) => title), ["Derivada parcial", "Regras de derivação"]);
   assert.deepEqual(rank(list, "  "), []);
+});
+
+test("rótulos não ficam um em cima do outro", () => {
+  const labels = new Labels(fakePen(), new Map());
+  for (const words of ["ponto A", "ponto B", "ponto C", "ponto D"]) labels.put(words, [[200, 200], [190, 200, "right"]], {}, words);
+  assert.equal(labels.taken.length, 4);
+  labels.taken.forEach((box, i) => labels.taken.slice(i + 1).forEach((other) => {
+    const across = Math.min(box.right, other.right) - Math.max(box.left, other.left);
+    const down = Math.min(box.bottom, other.bottom) - Math.max(box.top, other.top);
+    assert.ok(across <= 0 || down <= 2, `sobraram ${across} por ${down}`);
+  }));
+  assert.equal(labels.spare("5", [204, 198], {}), false);
+  assert.equal(labels.spare("5", [700, 300], {}), true);
+  for (const [x, y] of [[-40, -40], [5000, 5000]]) {
+    const box = labels.box("perto da borda", [x, y], {});
+    assert.ok(box.left >= 0 && box.right <= 960 && box.top >= 0 && box.bottom <= 440);
+  }
+});
+
+test("o play continua do valor que a pessoa escolheu", () => {
+  const scene = parsePlane("mover a;1;-3;3;0.1;Inclinação | curva a*x");
+  const play = timeline(scene);
+  near(play.get(), 0);
+  play.set(0.5);
+  assert.notEqual(scene.state.a, 1);
+  scene.state.a = 2;
+  near(play.get(), 0);
+  play.set(0);
+  near(scene.state.a, 2);
+  const swing = parsePlane("puxe a;0.5;h;2 | tempo a;-1.5;1.5;6;volta | ponto a;h");
+  near(swing.state.a, 0.5);
+  const moves = timeline(swing);
+  const seen = [0, 0.25, 0.5, 0.75, 1].map((part) => { moves.set(part); return swing.state.a; });
+  near(seen[0], seen[4]);
+  assert.ok(Math.max(...seen) <= 1.5 && Math.min(...seen) >= -1.5 && new Set(seen).size > 3);
+  assert.throws(() => parsePlane("tempo t;0;1;2;sempre | ponto t;0"), /tempo não conhece/);
 });

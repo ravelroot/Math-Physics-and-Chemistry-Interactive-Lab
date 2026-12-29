@@ -23,7 +23,7 @@ $ \pi P=\pi
 ## Nascimento, morte e filas
 Clientes chegam ao acaso e são atendidos ao acaso. Se chegam mais rápido do que saem, a fila cresce sem fim.
 $ p_n=(1-\rho)\rho^n
-% x -0.6;15.6 | y 0;0.75 | eixos Pessoas na fila;Probabilidade | mover r;0.7;0.05;0.97;0.01;Chegada / atendimento | barras (1-r)*r^n;0;15 # azul | vert r/(1-r) # ouro; tracejado; nome média {r/(1-r)|1} | fala {100*(1-r)|0}% do tempo não há ninguém. Em média há {r/(1-r)|1} pessoas.
+% x -0.6;15.6 | y 0;max(0.2,1.15*(1-r)) | eixos Pessoas na fila;Probabilidade | mover r;0.7;0.05;0.97;0.01;Chegada / atendimento | barras (1-r)*r^n;0;15 # azul | vert r/(1-r) # ouro; tracejado; nome média {r/(1-r)|1} | fala {100*(1-r)|0}% do tempo não há ninguém. Em média há {r/(1-r)|1} pessoas.
 ? Com $\rho=0,75$, qual a chance de achar a fila vazia?
 - $n=0$. :: 1-0,75
 * 25%

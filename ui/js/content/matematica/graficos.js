@@ -23,7 +23,7 @@ $ \text{variação}=\frac{\text{novo}-\text{velho}}{\text{velho}}
 ## Histograma e distribuição
 Agrupe os dados em faixas e conte. A forma mostra se é simétrico, torto ou com dois picos.
 $ \text{amplitude da faixa}=\frac{\text{maior}-\text{menor}}{\text{número de faixas}}
-% x 0;100 | y 0;0.5 | eixos Nota;Fração dos alunos | mover w;10;4;25;1;Largura da faixa | cada k;0;24 > ret (k+0.5)*w;0.5*(0.5*(erf(((k+1)*w-60)/22.6)-erf((k*w-60)/22.6)));w*0.94;0.5*(erf(((k+1)*w-60)/22.6)-erf((k*w-60)/22.6)) # azul; cheio; se k*w<100 | curva w*exp(-((x-60)/16)^2/2)/40.1 # ouro; grosso | fala Faixas de {w|0} pontos. {w<6 ? "Finas demais: muito detalhe." : w>18 ? "Largas demais: some a forma." : "Boa largura para ver a forma."}
+% x 0;100 | y 0;0.6 | eixos Nota;Fração dos alunos | mover w;10;4;25;1;Largura da faixa | cada k;0;24 > ret (k+0.5)*w;0.5*(0.5*(erf(((k+1)*w-60)/22.6)-erf((k*w-60)/22.6)));w*0.94;0.5*(erf(((k+1)*w-60)/22.6)-erf((k*w-60)/22.6)) # azul; cheio; se k*w<100 | curva w*exp(-((x-60)/16)^2/2)/40.1 # ouro; grosso | fala Faixas de {w|0} pontos. {w<6 ? "Finas demais: muito detalhe." : w>18 ? "Largas demais: some a forma." : "Boa largura para ver a forma."}
 ? Dados de 12 a 60 em 6 faixas. Qual a largura?
 - Amplitude dividida. :: \frac{60-12}{6}
 * 8

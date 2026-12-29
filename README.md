@@ -6,7 +6,7 @@
 
 <p align="center">
   Laboratório interativo de Matemática, Geometria, Física e Química para Windows e navegador, do básico ao avançado. Cada tópico tem uma animação para dar play, uma explicação curta, as fórmulas e um exercício resolvido passo a passo. Uma quinta matéria mostra onde tudo isso é usado: computação, modelos 3D e máquinas industriais.<br>
-  Um único <code>Eixo-1.0.0.exe</code>, sem instalador, sem internet e sem conta.<br>
+  Um único <code>Eixo-1.0.1.exe</code>, sem instalador, sem internet e sem conta.<br>
   Pronto para baixar e usar.
 </p>
 
@@ -16,7 +16,7 @@
 
 ---
 
-> **Baixar e usar:** pegue o [Eixo-1.0.0.exe](https://github.com/ravelroot/Math-Physics-and-Chemistry-Interactive-Lab/raw/main/Eixo-1.0.0.exe) (Windows 10 e 11 de 64 bits) e abra. Não há instalador nem pedido de administrador, e funciona sem internet. Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações** e em **Executar assim mesmo**: o executável não tem assinatura digital paga.
+> **Baixar e usar:** pegue o [Eixo-1.0.1.exe](https://github.com/ravelroot/Math-Physics-and-Chemistry-Interactive-Lab/raw/main/Eixo-1.0.1.exe) (Windows 10 e 11 de 64 bits) e abra. Não há instalador nem pedido de administrador, e funciona sem internet. Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações** e em **Executar assim mesmo**: o executável não tem assinatura digital paga.
 
 > **Usar no navegador:** o mesmo conteúdo está em [ravelroot.github.io/Math-Physics-and-Chemistry-Interactive-Lab](https://ravelroot.github.io/Math-Physics-and-Chemistry-Interactive-Lab/).
 
@@ -24,7 +24,7 @@
 
 > **Banco de dados:** [`Banco-de-Dados-Eixo.pdf`](Banco-de-Dados-Eixo.pdf) mostra o que o Eixo guarda hoje e a arquitetura sugerida para perfis, histórico e turmas: diagramas, todas as tabelas com campos, tipos e chaves, consultas e migração (cópia em [`docs/`](docs/Banco-de-Dados-Eixo.pdf)).
 
-> **Versão 1.0.0 (Atual):** primeira versão, com 197 módulos, 751 tópicos, 755 exercícios resolvidos, 26 calculadoras e 48 simulações em 3D.
+> **Versão 1.0.1 (Atual):** os textos das figuras não ficam mais um em cima do outro, todo play mexe no desenho, o tópico escolhido para no lugar certo e fica no endereço, e o índice aparece também em janelas pequenas e no celular.
 
 <p align="center">
   <img src="docs/images/laboratorio.png" alt="Laboratório com uma superfície ondulada em 3D, os ajustes e o botão de pausar">
@@ -34,6 +34,7 @@
 
 - **Quatro ciências e as aplicações:** Matemática, Geometria, Física, Química e uma matéria só para computação, 3D e máquinas.
 - **Animação em cada tópico:** aperte play e veja o conceito acontecer. Dá para pausar, voltar, mudar a velocidade, mexer nos ajustes e, em muitas figuras, arrastar os pontos.
+- **Índice sempre à mão:** os tópicos e os outros módulos ficam ao lado da aula, ou no começo dela em telas pequenas. O endereço guarda o tópico aberto.
 - **Explicação com números vivos:** a frase embaixo da figura mostra o valor daquele instante.
 - **Exercícios resolvidos:** um passo de cada vez, para tentar antes de ver. Marque se acertou ou errou e volte aos que errou.
 - **Calculadoras:** digite os seus números e veja o resultado, com a fórmula ao lado.
@@ -213,7 +214,7 @@ A abertura lê só um índice pequeno, e cada módulo é buscado quando alguém 
 
 ### No seu computador
 
-Baixe o [Eixo-1.0.0.exe](https://github.com/ravelroot/Math-Physics-and-Chemistry-Interactive-Lab/raw/main/Eixo-1.0.0.exe) e abra com dois cliques.
+Baixe o [Eixo-1.0.1.exe](https://github.com/ravelroot/Math-Physics-and-Chemistry-Interactive-Lab/raw/main/Eixo-1.0.1.exe) e abra com dois cliques.
 
 ### Compilar a partir do código
 
@@ -223,7 +224,7 @@ Pré-requisito: **[Go](https://go.dev/dl/) 1.26** ou mais recente. O [Node.js](h
 .\scripts\compilar.ps1
 ```
 
-O script roda os testes e gera `dist\Eixo-1.0.0.exe` com o código SHA-256. Durante o desenvolvimento, dá para ver a interface sem compilar o aplicativo:
+O script roda os testes e gera `dist\Eixo-1.0.1.exe` com o código SHA-256. Durante o desenvolvimento, dá para ver a interface sem compilar o aplicativo:
 
 ```bash
 go run ./cmd/preview
@@ -235,7 +236,7 @@ Em **Settings → Pages → Source**, escolha **GitHub Actions**. A cada mudanç
 
 ## Banco de dados
 
-A versão 1.0 não usa banco: as aulas são arquivos, e o progresso fica no armazenamento local. A arquitetura sugerida para perfis e histórico usa SQLite, com o esquema pronto e testado em [`docs/banco/esquema.sql`](docs/banco/esquema.sql).
+O Eixo não usa banco: as aulas são arquivos, e o progresso fica no armazenamento local. A arquitetura sugerida para perfis e histórico usa SQLite, com o esquema pronto e testado em [`docs/banco/esquema.sql`](docs/banco/esquema.sql).
 
 ```mermaid
 erDiagram
@@ -260,10 +261,10 @@ O documento completo está em [`Banco-de-Dados-Eixo.pdf`](Banco-de-Dados-Eixo.pd
 ## Testes e qualidade
 
 ```bash
-npm test                                                             # 1.043 testes de conteúdo, figuras, laboratório e motor
+npm test                                                             # 1.045 testes de conteúdo, figuras, laboratório e motor
 go test ./...                                                        # arquivos embutidos e política de conteúdo
 pip install playwright && playwright install chromium
-python -m unittest tests/interface_test.py tests/banco_test.py       # 17 de interface e 7 do banco sugerido
+python -m unittest tests/interface_test.py tests/banco_test.py       # 19 de interface e 7 do banco sugerido
 ```
 
 A suíte de conteúdo lê todas as aulas, monta cada fórmula no KaTeX, desenha cada figura em vários instantes e nos limites de cada ajuste, e confere as respostas dos exercícios que têm conta automática. A de interface abre os 197 módulos e as 48 simulações num navegador de verdade, usa o play, os ajustes, as calculadoras, a busca e os exercícios, e falha se houver erro no console ou qualquer pedido para fora.

@@ -2,6 +2,25 @@
 
 Todas as mudanças relevantes deste projeto são registradas aqui. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [1.0.1] - 2026-12-29
+
+### Corrigido
+- **Textos sobrepostos nas figuras:** nomes, valores e números dos eixos agora procuram um espaço livre. Isso acontecia em 53 figuras no computador.
+- **Animações que não se mexiam:** o play agora muda o desenho em todas, como nas equações de Maxwell, na soma dos ângulos do triângulo, na compressão de Huffman e no divergente e rotacional.
+- **Ajustes sem efeito:** os elétrons do modelo de Hückel, o reciclo industrial e a refrigeração agora mostram no desenho o que o ajuste muda.
+- **Tópico fora do lugar:** ao clicar em um tópico, a aula para no título dele, mesmo com figuras ainda por abrir.
+- **Voltar e recarregar:** o endereço acompanha o tópico, então voltar leva ao ponto em que você estava.
+- **Índice em janelas pequenas:** os tópicos e módulos sumiam abaixo de 1080 pixels. Agora aparecem no começo da aula.
+- **Play depois de um ajuste:** a animação continua do valor escolhido, sem pular.
+- **Aula que não carrega:** mostra o motivo e dois botões, no lugar de deixar a aula anterior na tela.
+- **Páginas que pulavam:** a frase embaixo da figura não muda mais a altura da aula durante a animação.
+- **Números dos eixos:** ficam embaixo do gráfico, e não mais escondidos atrás das barras e das curvas.
+- **Barras e pontos fora do gráfico:** a escala acompanha o ajuste em progressões, probabilidade, filas e movimento.
+- Relógio primo começa em um valor válido, e o mosaico preenche a tela durante todo o play.
+
+### Segurança
+- A integração contínua usa sempre a versão estável mais nova do Go, com as correções de segurança da biblioteca padrão.
+
 ## [1.0.0] - 2026-12-29
 
 ### Adicionado

@@ -5,7 +5,7 @@ export default String.raw`
 ## Rotação e projeção de Newman
 A ligação simples gira. Grupos frente a frente se incomodam: é o **eclipsado**. Desencontrados descansam: é o **alternado**.
 $ E=\frac{E_0}2(1+\cos3\phi)
-% x -3;7 | y -2.2;2.4 | eixos nao | mover a;60;0;360;1;Giro;° | tempo t;0;1;1 | circ 0;0;1.1 # claro | cada k;0;2 > seg 0;0;1.8*sind(120*k);1.8*cosd(120*k) # azul; grosso | cada k;0;2 > seg 1.1*sind(120*k+a);1.1*cosd(120*k+a);1.95*sind(120*k+a);1.95*cosd(120*k+a) # laranja; grosso | cada k;0;2 > ponto 1.85*sind(120*k);1.85*cosd(120*k) # azul; grosso | cada k;0;2 > ponto 2*sind(120*k+a);2*cosd(120*k+a) # laranja; grosso | param 3.2+3.6*u/360;-1.2+1.1*(1+cosd(3*u));0;360 # cinza | ponto 3.2+3.6*a/360;-1.2+1.1*(1+cosd(3*a)) # ouro; grosso | texto 5;1.6;energia # claro | fala Etano: {6*(1+cosd(3*a))|1} kJ/mol. {cosd(3*a)>0.9 ? "Eclipsado: o pior." : cosd(3*a)<-0.9 ? "Alternado: o melhor." : ""}
+% x -3;7 | y -2.2;2.4 | eixos nao | mover a;60;0;360;1;Giro;° | circ 0;0;1.1 # claro | cada k;0;2 > seg 0;0;1.8*sind(120*k);1.8*cosd(120*k) # azul; grosso | cada k;0;2 > seg 1.1*sind(120*k+a);1.1*cosd(120*k+a);1.95*sind(120*k+a);1.95*cosd(120*k+a) # laranja; grosso | cada k;0;2 > ponto 1.85*sind(120*k);1.85*cosd(120*k) # azul; grosso | cada k;0;2 > ponto 2*sind(120*k+a);2*cosd(120*k+a) # laranja; grosso | param 3.2+3.6*u/360;-1.2+1.1*(1+cosd(3*u));0;360 # cinza | ponto 3.2+3.6*a/360;-1.2+1.1*(1+cosd(3*a)) # ouro; grosso | texto 5;1.6;energia # claro | fala Etano: {6*(1+cosd(3*a))|1} kJ/mol. {cosd(3*a)>0.9 ? "Eclipsado: o pior." : cosd(3*a)<-0.9 ? "Alternado: o melhor." : ""}
 ? Qual a barreira de rotação do etano?
 - Diferença entre os dois. :: 12\ \text{kJ/mol}
 * 12 kJ/mol

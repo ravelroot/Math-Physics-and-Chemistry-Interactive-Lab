@@ -24,7 +24,7 @@ $ x=\left(1+\tfrac v2\cos\tfrac u2\right)\cos u,\ \ z=\tfrac v2\operatorname{sen
 Um nó matemático é uma corda fechada no espaço. Dois nós são iguais se um vira o outro sem cortar. Provar que são diferentes exige **invariantes**, números que nenhuma deformação muda.
 ~ Enzimas desatam nós de DNA, e a teoria ajuda a entender como.
 $ T(p,q):\ \text{nó que dá } p \text{ voltas de um jeito e } q \text{ do outro}
-%% alcance 7.5 | cam 0.5;0.9 | escolha q;3;Nó;1=Sem nó,3=Trevo,5=Cinco cruzamentos,7=Sete cruzamentos | tempo t;0;1;6 | tubo (1.7+0.65*cos(q*u))*cos(2*u);(1.7+0.65*cos(q*u))*sin(2*u);0.65*sin(q*u);0;tau;0.17;220 # azul | fala {q==1 ? "Dá para desfazer: é só uma argola torcida." : q==3 ? "O trevo é o nó mais simples. Tem 3 cruzamentos e não se desfaz." : "Nó de toro com este número de cruzamentos:"} {q>3 ? q : ""}
+%% alcance 7.5 | cam 0.5;0.9 | escolha q;3;Nó;1=Sem nó,3=Trevo,5=Cinco cruzamentos,7=Sete cruzamentos | tubo (1.7+0.65*cos(q*u))*cos(2*u);(1.7+0.65*cos(q*u))*sin(2*u);0.65*sin(q*u);0;tau;0.17;220 # azul | fala {q==1 ? "Dá para desfazer: é só uma argola torcida." : q==3 ? "O trevo é o nó mais simples. Tem 3 cruzamentos e não se desfaz." : "Nó de toro com este número de cruzamentos:"} {q>3 ? q : ""}
 ? Quantos cruzamentos tem, no mínimo, um nó de verdade?
 - Com 1 ou 2 sempre se desfaz. :: 3
 * 3, o trevo

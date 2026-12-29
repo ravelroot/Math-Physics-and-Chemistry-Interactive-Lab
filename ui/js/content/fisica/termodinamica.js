@@ -32,7 +32,7 @@ $ \eta=1-\frac{Q_f}{Q_q}\le1-\frac{T_f}{T_q}
 ## Entropia
 Entropia mede de quantos jeitos as partículas podem se arrumar. Sozinho, tudo caminha para o arranjo mais provável: misturado. Há bilhões de jeitos de bagunçar e poucos de arrumar.
 $ \Delta S=\frac{Q}{T},\qquad S=k\ln\Omega
-% x -0.7;10.7 | y 0;0.3 | eixos Moléculas do lado esquerdo;Chance | mover n;10;2;10;1;Total de moléculas | cada k;0;n > ret k;comb(n,k)/2^n/2;0.76;comb(n,k)/2^n # azul; cheio | texto n/2;comb(n,floor(n/2))/2^n+0.015;{comb(n,floor(n/2))|0} jeitos # ouro | texto 0.4;0.04;1 jeito # laranja | fala Com {n|0} moléculas, todas de um lado tem chance {1/2^n|5}. Meio a meio é {comb(n,floor(n/2))|0} vezes mais provável. Com trilhões, ver tudo de um lado é impossível na prática.
+% x -0.7;10.7 | y 0;1.25*comb(n,floor(n/2))/2^n | eixos Moléculas do lado esquerdo;Chance | mover n;10;2;10;1;Total de moléculas | cada k;0;n > ret k;comb(n,k)/2^n/2;0.76;comb(n,k)/2^n # azul; cheio | texto n/2;comb(n,floor(n/2))/2^n+0.015;{comb(n,floor(n/2))|0} jeitos # ouro | texto 0;1/2^n+0.012;1 jeito # laranja | fala Com {n|0} moléculas, todas de um lado tem chance {1/2^n|5}. Meio a meio é {comb(n,floor(n/2))|0} vezes mais provável. Com trilhões, ver tudo de um lado é impossível na prática.
 ? Um lago a 300 K recebe 6.000 J de calor. Quanto cresce a entropia dele?
 - Divida. :: \frac{6000}{300}
 * 20 J/K

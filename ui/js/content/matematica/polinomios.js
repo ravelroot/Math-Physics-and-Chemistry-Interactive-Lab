@@ -17,7 +17,7 @@ $ p(x)=a_nx^n+\cdots+a_1x+a_0
 O resto da divisão por $x-a$ é simplesmente $p(a)$. Se o resto for zero, $a$ é raiz e $x-a$ é fator.
 O dispositivo de Briot-Ruffini faz a divisão só com os coeficientes.
 $ p(x)=(x-a)\,q(x)+p(a)
-% x -3;5 | y -12;12 | mover a;1;-2;4;0.05;Valor a | curva x^3-4*x^2+x+6 # azul; nome x³ − 4x² + x + 6 | ponto a;a^3-4*a^2+a+6 # ouro; nome resto {a^3-4*a^2+a+6|2} | seg a;0;a;a^3-4*a^2+a+6 # ouro; tracejado | fala Dividindo por x − ({a|2}), o resto é p({a|2}) = {a^3-4*a^2+a+6|2}. {abs(a^3-4*a^2+a+6)<0.05 ? "Deu zero: é raiz." : ""}
+% x -3;5 | y -12;12 | mover a;1;-1.6;4;0.05;Valor a | curva x^3-4*x^2+x+6 # azul; nome x³ − 4x² + x + 6 | ponto a;a^3-4*a^2+a+6 # ouro; nome resto {a^3-4*a^2+a+6|2} | seg a;0;a;a^3-4*a^2+a+6 # ouro; tracejado | fala Dividindo por x − ({a|2}), o resto é p({a|2}) = {a^3-4*a^2+a+6|2}. {abs(a^3-4*a^2+a+6)<0.05 ? "Deu zero: é raiz." : ""}
 ? Qual o resto de $x^3-4x^2+x+6$ dividido por $x-2$?
 - Calcule $p(2)$. :: 8-16+2+6=0
 * Zero, então 2 é raiz

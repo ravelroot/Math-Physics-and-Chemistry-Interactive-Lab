@@ -5,7 +5,7 @@ export default String.raw`
 ## Momento de inércia
 É a massa da rotação, e depende de **onde** a massa está. Longe do eixo pesa muito mais, com o quadrado da distância. Por isso o volante tem a massa na borda.
 $ I=\sum m_ir_i^2,\qquad\tau=I\alpha
-% x -1;12 | y -0.6;5.4 | eq | eixos nao | tempo t;0;2.35;4 | seg 0;4.6;11;0.4 # claro; grosso | cada k;0;2 > circ min(10.4,0.4+0.5*9.8*0.357*t^2/(1+(k==0 ? 0.4 : k==1 ? 0.5 : 1))*1.0);4.6-(4.2/11)*min(10.4,0.4+0.5*9.8*0.357*t^2/(1+(k==0 ? 0.4 : k==1 ? 0.5 : 1)))+0.35+k*0*0;0.32 # azul; cheio; luz 0.35+k*0.25 | cada k;0;2 > texto min(10.4,0.4+0.5*9.8*0.357*t^2/(1+(k==0 ? 0.4 : k==1 ? 0.5 : 1)));4.6-(4.2/11)*min(10.4,0.4+0.5*9.8*0.357*t^2/(1+(k==0 ? 0.4 : k==1 ? 0.5 : 1)))+0.95+k*0.3;{k==0 ? "esfera" : k==1 ? "cilindro" : "aro"} # ouro | mover z;0;0;1;1;Referência | fala Mesma massa e mesmo raio. A esfera chega primeiro e o aro por último, porque a massa do aro está toda longe do eixo.
+% x -1;12 | y -0.6;5.4 | eq | eixos nao | tempo t;0;2.35;4 | seg 0;4.6;11;0.4 # claro; grosso | cada k;0;2 > circ min(10.4,0.4+0.5*9.8*0.357*t^2/(1+(k==0 ? 0.4 : k==1 ? 0.5 : 1)));4.95-(4.2/11)*min(10.4,0.4+0.5*9.8*0.357*t^2/(1+(k==0 ? 0.4 : k==1 ? 0.5 : 1)));0.32 # cor k==0 ? "azul" : k==1 ? "laranja" : "verde"; cheio; luz 0.6 | texto 9.6;4.9;esfera # azul | texto 9.6;4.4;cilindro # laranja | texto 9.6;3.9;aro # verde | fala Mesma massa e mesmo raio. A esfera chega primeiro e o aro por último, porque a massa do aro está toda longe do eixo.
 ? Qual o momento de inércia de duas massas de 2 kg nas pontas de uma barra leve de 1 m, girando pelo centro?
 - Cada uma a 0,5 m. :: 2\cdot2\cdot0,25
 * 1 kg·m²

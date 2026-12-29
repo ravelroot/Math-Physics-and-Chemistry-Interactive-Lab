@@ -87,12 +87,13 @@
 <h2>Uma aula</h2>
 <figure><img src="/docs/images/figura-derivada.png" alt="Tópico sobre derivada, com a figura, o botão de play e a linha do tempo"><figcaption>À esquerda, os tópicos do módulo. No centro, a figura com o play.</figcaption></figure>
 <p>Cada tópico segue a mesma ordem: figura, explicação curta, fórmula, um uso na prática, calculadora quando faz sentido e exercício resolvido. No fim, <b>Marcar como estudado</b> guarda o progresso.</p>
+<p>Clique em um tópico do índice para ir até ele. O endereço guarda o tópico aberto, então voltar ou recarregar leva ao mesmo ponto. Em janelas com menos de 1080 pixels e no celular, o índice fica no começo da aula, em botões que abrem as listas.</p>
 <h2>As figuras</h2>
 <table><thead><tr><th>Controle</th><th>O que faz</th></tr></thead><tbody>
 <tr><td>Play</td><td>Inicia e pausa a animação. O botão no meio da figura também começa</td></tr>
 <tr><td>Linha do tempo</td><td>Vai para qualquer momento</td></tr>
 <tr><td>1×</td><td>Muda a velocidade</td></tr>
-<tr><td>Ajustes</td><td>Mudam os números da figura e pausam a animação</td></tr>
+<tr><td>Ajustes</td><td>Mudam os números da figura. A animação só pausa quando ela usa o mesmo ajuste, e depois continua do valor escolhido</td></tr>
 <tr><td>Arrastar</td><td>Gira as figuras em 3D e move os pontos marcados nas figuras planas</td></tr>
 </tbody></table>
 <p>A frase embaixo da figura explica o que está acontecendo com os números daquele momento. Só a figura que está na tela se move, para não gastar o computador à toa.</p>
@@ -210,7 +211,7 @@
 <table><thead><tr><th>Item</th><th>O que faz</th></tr></thead><tbody>
 <tr><td><code>mover</code></td><td>Cria um ajuste: nome, valor, mínimo, máximo, passo, rótulo e unidade</td></tr>
 <tr><td><code>escolha</code></td><td>Cria botões de opção</td></tr>
-<tr><td><code>tempo</code></td><td>Cria o relógio do play: nome, começo, fim, segundos e <code>vez</code> para não repetir</td></tr>
+<tr><td><code>tempo</code></td><td>Cria o relógio do play: nome, começo, fim, segundos e, se quiser, <code>vez</code> para não repetir ou <code>volta</code> para ir e voltar</td></tr>
 <tr><td><code>atos</code></td><td>Divide o play em etapas, cada uma com a sua frase</td></tr>
 <tr><td><code>puxe</code></td><td>Cria um ponto que a pessoa arrasta</td></tr>
 <tr><td><code>var</code></td><td>Guarda uma conta para usar nos outros itens</td></tr>
@@ -276,6 +277,7 @@
 <tr><td>O laboratório não aparece</td><td>A placa de vídeo está sem WebGL2. O Eixo abre direto em Estudar, que funciona sem ela. Atualize o driver para usar o laboratório</td></tr>
 <tr><td>"O Eixo não abriu"</td><td>Feche e abra de novo. Se continuar, atualize o driver da placa de vídeo</td></tr>
 <tr><td>Quero sair da tela cheia ou fechar</td><td>Aperte F11 ou Esc. A barra da janela volta, com o botão de fechar</td></tr>
+<tr><td>"Esta aula não abriu"</td><td>Acontece no site quando a conexão cai. Clique em <b>Tentar de novo</b></td></tr>
 <tr><td>As figuras não começam sozinhas</td><td>É assim mesmo: aperte o play. No laboratório, a cena começa parada se o Windows estiver com as animações reduzidas</td></tr>
 <tr><td>O progresso sumiu</td><td>Ele fica no aparelho e no navegador em que foi feito. Limpar os dados do navegador também apaga o progresso</td></tr>
 <tr><td>O site não atualizou depois do envio</td><td>Veja o fluxo <b>Site</b> em <b>Actions</b> e confira se <b>Settings</b>, <b>Pages</b>, <b>Source</b> está em <b>GitHub Actions</b></td></tr>

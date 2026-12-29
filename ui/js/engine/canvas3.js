@@ -1,4 +1,5 @@
 import { cross, dot, normalize, sub } from "../core/math.js";
+import { Labels } from "./labels.js";
 import { PANEL } from "./pen.js";
 
 const LIGHT = normalize([0.45, -0.35, 0.82]);
@@ -88,13 +89,10 @@ const GATHER = {
     const own = channels(color);
     out.push({ depth: spot[2] - r * 0.2, ball: spot, r: Math.max(2, r * spot[3]), light: shade(own.map((v) => v + (255 - v) * 0.45), 1), dark: shade(own, 0.5), alpha });
   },
-  label({ at, text, color, lift = 0 }, project, eye, out) {
-    const spot = project(at);
-    out.push({ depth: -1, label: text, spot, lift: lift * spot[3], color });
-  },
+  label: () => {},
 };
 
-export function paintSpace(pen, parts, camera) {
+export function paintSpace(pen, parts, camera, places = new Map()) {
   const project = camera.projector(pen.w, pen.h);
   const { eye } = camera;
   const list = [];
@@ -104,7 +102,11 @@ export function paintSpace(pen, parts, camera) {
     if (item.spots) pen.shape(item.spots, item.fill, item.alpha, item.edge ? { color: item.edge > 0.5 ? PANEL : "#000000", width: item.edge > 0.5 ? 1.6 : 0.8, alpha: Math.min(item.alpha, item.edge) } : { color: item.fill, width: 0.8, alpha: item.alpha });
     else if (item.stroke) pen.line(item.stroke, { color: item.color, width: item.width, alpha: item.alpha, cap: "round" });
     else if (item.arrow) pen.arrow(item.arrow[0][0], item.arrow[0][1], item.arrow[1][0], item.arrow[1][1], { color: item.color, width: item.width, alpha: item.alpha });
-    else if (item.ball) pen.ball(item.ball[0], item.ball[1], item.r, item.light, item.dark, item.alpha);
-    else pen.text(item.label, item.spot[0], item.spot[1] - item.lift - 6, { color: item.color, align: "center", weight: 600, size: pen.small ? 12.5 : 15, halo: PANEL });
+    else pen.ball(item.ball[0], item.ball[1], item.r, item.light, item.dark, item.alpha);
   }
+  const labels = new Labels(pen, places);
+  parts.filter(({ type }) => type === "label").forEach(({ at, text, color, lift = 0 }, i) => {
+    const [x, y, , near] = project(at);
+    if (Number.isFinite(x + y)) labels.put(text, [[x, y - lift * near - 6, "center"]], { color, weight: 600, size: pen.small ? 12.5 : 15, halo: PANEL }, i);
+  });
 }
