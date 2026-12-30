@@ -6,7 +6,7 @@
 
 <p align="center">
   Laboratório interativo de Matemática, Geometria, Física e Química para Windows e navegador, do básico ao avançado. Cada tópico tem uma animação para dar play, uma explicação curta, as fórmulas e um exercício resolvido passo a passo. Uma quinta matéria mostra onde tudo isso é usado: computação, modelos 3D e máquinas industriais.<br>
-  Um único <code>Eixo-1.1.1.exe</code>, sem instalador, sem internet e sem conta.<br>
+  Um único <code>Eixo-1.1.2.exe</code>, sem instalador, sem internet e sem conta.<br>
   Pronto para baixar e usar.
 </p>
 
@@ -16,7 +16,7 @@
 
 ---
 
-> **Baixar e usar:** pegue o [Eixo-1.1.1.exe](https://github.com/ravelroot/Math-Physics-and-Chemistry-Interactive-Lab/raw/main/Eixo-1.1.1.exe) (Windows 10 e 11 de 64 bits) e abra. Não há instalador nem pedido de administrador, e funciona sem internet. Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações** e em **Executar assim mesmo**: o executável não tem assinatura digital paga.
+> **Baixar e usar:** pegue o [Eixo-1.1.2.exe](https://github.com/ravelroot/Math-Physics-and-Chemistry-Interactive-Lab/raw/main/Eixo-1.1.2.exe) (Windows 10 e 11 de 64 bits) e abra. Não há instalador nem pedido de administrador, e funciona sem internet. Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações** e em **Executar assim mesmo**: o executável não tem assinatura digital paga.
 
 > **Usar no navegador:** o mesmo conteúdo está em [ravelroot.github.io/Math-Physics-and-Chemistry-Interactive-Lab](https://ravelroot.github.io/Math-Physics-and-Chemistry-Interactive-Lab/).
 
@@ -24,7 +24,7 @@
 
 > **Banco de dados:** [`Banco-de-Dados-Eixo.pdf`](Banco-de-Dados-Eixo.pdf) mostra o que o Eixo guarda hoje e a arquitetura sugerida para perfis, histórico e turmas: diagramas, todas as tabelas com campos, tipos e chaves, consultas e migração (cópia em [`docs/`](docs/Banco-de-Dados-Eixo.pdf)).
 
-> **Versão 1.1.1 (Atual):** logo novo, em pixel, com a mesma construção dos logos do Crivo, do Ocelo e do Rumo, e ícone do Windows nítido de 16 a 256 pixels. A interface é a da 1.1.0, no mesmo estilo do Crivo, do Grafo e do Rumo: tema claro e escuro, quatro paletas de cores, trilha de estudo em cartões com o seu progresso e um laboratório com painéis, barra de controles e barra de status.
+> **Versão 1.1.2 (Atual):** o menu de paletas mostra só as cores. Desde a 1.1.1, o logo é em pixel, com a mesma construção dos logos do Crivo, do Ocelo e do Rumo, e ícone do Windows nítido de 16 a 256 pixels. A interface é a da 1.1.0, no mesmo estilo do Crivo, do Grafo e do Rumo: tema claro e escuro, quatro paletas de cores, trilha de estudo em cartões com o seu progresso e um laboratório com painéis, barra de controles e barra de status.
 
 <p align="center">
   <img src="docs/images/laboratorio.png" alt="Laboratório com a lista de simulações, uma superfície ondulada em 3D, os controles e os ajustes">
@@ -43,7 +43,7 @@
 - **Busca:** acha módulos, tópicos e simulações pelo nome, com ou sem acento.
 - **Progresso no seu computador:** o que você estudou e respondeu fica guardado sem conta e sem internet, e o Eixo mostra quanto já foi e onde você parou.
 - **Tema claro e escuro:** o Eixo começa no tema do sistema, e o botão no alto troca na hora, inclusive as cores das figuras.
-- **Quatro paletas:** Eixo, Bento, Sonda e Nexo, as mesmas dos outros projetos.
+- **Quatro paletas de cores**, as mesmas dos outros projetos.
 - **Interface leve:** funciona por teclado, respeita a opção de reduzir animações e se adapta de 390 a 1920 pixels.
 
 <p align="center">
@@ -162,7 +162,7 @@ As figuras são modelos para ensinar. Quando uma escala foi mudada para caber na
 
 ## Paletas de cores
 
-O botão de paletas, no alto da tela, troca as cores da interface. Cada paleta tem tema claro e escuro, e a escolha fica guardada. O Eixo abre na paleta Eixo, e as telas deste README usam a Bento.
+O botão de paletas, no alto da tela, troca as cores da interface. Cada paleta tem tema claro e escuro, e a escolha fica guardada. O Eixo abre na primeira, e as telas deste README usam a segunda.
 
 <p align="center">
   <img src="docs/images/paletas.png" alt="Menu com as quatro paletas de cores aberto sobre uma aula">
@@ -170,10 +170,10 @@ O botão de paletas, no alto da tela, troca as cores da interface. Cada paleta t
 
 | Paleta | Fundo | Cartões | Texto | Destaque claro | Destaque escuro |
 |---|---|---|---|---|---|
-| **Eixo** (padrão) | `#E9E4DA` | `#FAF6EF` | `#2B1D17` | `#5D1C16` | `#F6E4A6` |
-| **Bento** | `#F2F1F1` | `#FFFFFF` | `#000000` | `#000000` | `#FFFFFF` |
-| **Sonda** | `#E3ECEF` | `#FCFBF8` | `#17212B` | `#A8235A` | `#F0679A` |
-| **Nexo** | `#D9D1CE` | `#F9F8F8` | `#000000` | `#000000` | `#E8E8E8` |
+| **1** (padrão) | `#E9E4DA` | `#FAF6EF` | `#2B1D17` | `#5D1C16` | `#F6E4A6` |
+| **2** | `#F2F1F1` | `#FFFFFF` | `#000000` | `#000000` | `#FFFFFF` |
+| **3** | `#E3ECEF` | `#FCFBF8` | `#17212B` | `#A8235A` | `#F0679A` |
+| **4** | `#D9D1CE` | `#F9F8F8` | `#000000` | `#000000` | `#E8E8E8` |
 
 As figuras usam cinco cores que não mudam com a paleta, só com o tema, porque os textos falam delas ("a curva azul"):
 
@@ -233,7 +233,7 @@ A abertura lê só um índice pequeno, e cada módulo é buscado quando alguém 
 
 ### No seu computador
 
-Baixe o [Eixo-1.1.1.exe](https://github.com/ravelroot/Math-Physics-and-Chemistry-Interactive-Lab/raw/main/Eixo-1.1.1.exe) e abra com dois cliques.
+Baixe o [Eixo-1.1.2.exe](https://github.com/ravelroot/Math-Physics-and-Chemistry-Interactive-Lab/raw/main/Eixo-1.1.2.exe) e abra com dois cliques.
 
 ### Compilar a partir do código
 
@@ -243,7 +243,7 @@ Pré-requisito: **[Go](https://go.dev/dl/) 1.26** ou mais recente. O [Node.js](h
 .\scripts\compilar.ps1
 ```
 
-O script roda os testes e gera `dist\Eixo-1.1.1.exe` com o código SHA-256. Durante o desenvolvimento, dá para ver a interface sem compilar o aplicativo:
+O script roda os testes e gera `dist\Eixo-1.1.2.exe` com o código SHA-256. Durante o desenvolvimento, dá para ver a interface sem compilar o aplicativo:
 
 ```bash
 go run ./cmd/preview

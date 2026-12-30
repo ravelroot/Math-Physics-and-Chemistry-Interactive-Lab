@@ -10,10 +10,10 @@ const ROLES = {
 };
 
 export const PALETTES = [
-  { id: "eixo", name: "Eixo", colors: ["#E6DDCE", "#A3B4BE", "#F6E4A6", "#5D1C16"] },
-  { id: "bento", name: "Bento", colors: ["#F5F4F4", "#BAB7B6", "#4D4B4B", "#000000"] },
-  { id: "sonda", name: "Sonda", colors: ["#F3F1EC", "#7FA7B8", "#17212B", "#A8235A"] },
-  { id: "nexo", name: "Nexo", colors: ["#E8E8E8", "#D9D1CE", "#AB9D9D", "#000000"] },
+  { id: "eixo", label: "Bege e bordô", colors: ["#E6DDCE", "#A3B4BE", "#F6E4A6", "#5D1C16"] },
+  { id: "bento", label: "Branco e preto", colors: ["#F5F4F4", "#BAB7B6", "#4D4B4B", "#000000"] },
+  { id: "sonda", label: "Azul e magenta", colors: ["#F3F1EC", "#7FA7B8", "#17212B", "#A8235A"] },
+  { id: "nexo", label: "Cinza e preto", colors: ["#E8E8E8", "#D9D1CE", "#AB9D9D", "#000000"] },
 ];
 
 const { dataset } = document.documentElement;

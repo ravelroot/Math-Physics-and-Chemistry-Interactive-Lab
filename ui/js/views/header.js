@@ -5,8 +5,8 @@ import { toggleFullscreen } from "../core/host.js";
 const TABS = [["laboratorio", "Laboratório"], ["estudar", "Estudar"], ["exercicios", "Exercícios"]];
 
 function paletteMenu(id) {
-  const options = PALETTES.map(({ id: palette, name, colors }) => h("button", { type: "button", class: "swatch", onClick: () => { choosePalette(palette); mark(); } },
-    h("span", { class: "swatch-colors", "aria-hidden": "true" }, colors.map((color) => h("i", { style: { background: color } }))), name));
+  const options = PALETTES.map(({ id: palette, label, colors }) => h("button", { type: "button", class: "swatch", "aria-label": label, onClick: () => { choosePalette(palette); mark(); } },
+    h("span", { class: "swatch-colors", "aria-hidden": "true" }, colors.map((color) => h("i", { style: { background: color } })))));
   const mark = () => options.forEach((node, i) => node.setAttribute("aria-pressed", String(PALETTES[i].id === currentPalette())));
   return h("div", { id, class: "menu", popover: "auto", role: "group", "aria-label": "Paleta de cores", onBeforetoggle: mark }, h("h2", null, "Paleta de cores"), h("div", { class: "swatches" }, options));
 }

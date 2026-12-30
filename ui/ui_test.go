@@ -11,7 +11,7 @@ import (
 	"testing"
 )
 
-var namespaces = []string{"http://www.w3.org/2000/svg", "http://www.w3.org/1998/Math/MathML"}
+var namespaces = []string{"http://www.w3.org/2000/svg", "http://www.w3.org/1998/Math/MathML", "http://c2pa.org/manifest"}
 
 func TestLoad(t *testing.T) {
 	for address, want := range map[string]string{

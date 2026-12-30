@@ -2,6 +2,14 @@
 
 Todas as mudanças relevantes deste projeto são registradas aqui. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [1.1.2] - 2026-12-30
+
+### Alterado
+- **Menu de paletas:** mostra só as cores, sem os nomes. Quem usa leitor de tela ouve a descrição de cada uma.
+
+### Corrigido
+- **Integração contínua:** o teste de endereços externos aceita o identificador dos metadados de origem que vêm nos arquivos do logo. Ele não é acessado pela rede.
+
 ## [1.1.1] - 2026-12-30
 
 ### Alterado

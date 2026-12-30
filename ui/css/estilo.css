@@ -61,10 +61,10 @@ h1,h2,h3{text-wrap:balance}
 .menu{position:fixed;inset:calc(var(--bar) + 6px) var(--edge) auto auto;width:264px;padding:14px;border:1px solid var(--border);border-radius:var(--radius-card);background:var(--surface-2);color:var(--text);box-shadow:var(--shadow)}
 .menu h2{margin-bottom:10px;font-size:14px;font-weight:650}
 .swatches{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.swatch{display:grid;gap:7px;padding:8px;border:1px solid var(--border);border-radius:8px;background:none;font-size:14px;text-align:left}
+.swatch{display:grid;padding:8px;border:1px solid var(--border);border-radius:8px;background:none}
 .swatch:hover{border-color:var(--border-strong)}
-.swatch[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:600}
-.swatch-colors{display:grid;grid-template-columns:repeat(4,1fr);height:22px;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1px var(--border)}
+.swatch[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.swatch-colors{display:grid;grid-template-columns:repeat(4,1fr);height:28px;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1px var(--border)}
 
 .article{position:absolute;inset:var(--bar) 0 0;overflow:auto;scrollbar-width:thin;outline:none}
 .page{max-width:1360px;margin:0 auto;padding:clamp(28px,5vh,56px) var(--edge) 96px}
