@@ -1,5 +1,5 @@
 import { compile, scope } from "../engine/expr.js";
-import { BLUE, EMBER, FAINT, GOLD, GREEN, INK, PANEL, SOFT } from "../engine/pen.js";
+import { BLUE, EMBER, FAINT, GOLD, GREEN, INK, OVER, PANEL, SOFT, channels } from "../engine/colors.js";
 import { choice, range, stepper } from "./steps.js";
 
 const GATES = {
@@ -37,7 +37,7 @@ export function verdade(list = "e,ou,xor,nand", names = "A,B") {
         [...values, ...columns.map(([, run]) => run(...values))].forEach((value, i) => {
           const x = x0 + (i + 0.5) * wide;
           if (i >= inputs.length && value) pen.rect(x - wide * 0.3, top + 5, wide * 0.6, tall - 10, BLUE, now ? 1 : 0.5);
-          pen.text(value ? "1" : "0", x, top + tall * 0.64, { align: "center", size: size + 1, weight: now ? 700 : 400, color: value ? INK : SOFT });
+          pen.text(value ? "1" : "0", x, top + tall * 0.64, { align: "center", size: size + 1, weight: now ? 700 : 400, color: value ? (now && i >= inputs.length ? OVER : INK) : SOFT });
         });
         pen.line([[x0, top], [x0 + wide * total, top]], { color: FAINT, width: 1 });
       }
@@ -66,10 +66,11 @@ export function venn(first = "uniao") {
       const [ax, bx, y] = [pen.w / 2 - r * 0.58, pen.w / 2 + r * 0.58, pen.h / 2];
       const columns = Math.round(pen.w / 3);
       const rows = Math.round(pen.h / 3);
+      const paint = [...channels(BLUE), 170];
       pen.raster(columns, rows, 0, 0, pen.w, pen.h, (i, j, data, at) => {
         const [px, py] = [(i + 0.5) * (pen.w / columns), (j + 0.5) * (pen.h / rows)];
         const on = run(Math.hypot(px - ax, py - y) < r, Math.hypot(px - bx, py - y) < r);
-        data.set(on ? [47, 169, 196, 200] : [0, 0, 0, 0], at);
+        if (on) data.set(paint, at);
       });
       pen.dot(ax, y, r, { fill: null, stroke: INK, width: 2.5 });
       pen.dot(bx, y, r, { fill: null, stroke: INK, width: 2.5 });
@@ -108,7 +109,7 @@ export function somador() {
       const left = pen.w / 2 + wide * 2.05;
       const box = wide * 0.56;
       const middle = pen.h * 0.5;
-      const lamp = (x, y, on, name) => { pen.dot(x, y, 14, { fill: on ? GOLD : PANEL, stroke: on ? GOLD : FAINT }); pen.text(String(name), x, y + 5, { align: "center", weight: 650, size: 14, color: on ? PANEL : SOFT }); };
+      const lamp = (x, y, on, name) => { pen.dot(x, y, 14, { fill: on ? GOLD : PANEL, stroke: on ? GOLD : FAINT }); pen.text(String(name), x, y + 5, { align: "center", weight: 650, size: 14, color: on ? OVER : SOFT }); };
       list.forEach((cell, i) => {
         const x = left - (i + 0.5) * wide;
         const live = i < state.t;
@@ -118,7 +119,7 @@ export function somador() {
         pen.line([[x, middle + box / 2], [x, pen.h * 0.8]], wire(cell.sum));
         pen.line([[x - box / 2, middle], [x - wide + box / 2, middle]], wire(cell.carry));
         pen.rect(x - box / 2, middle - box / 2, box, box, live ? BLUE : FAINT, live ? 1 : 0.4);
-        pen.text("Σ", x, middle + 9, { align: "center", size: 26, weight: 600 });
+        pen.text("Σ", x, middle + 9, { align: "center", size: 26, weight: 600, color: live ? OVER : INK });
         lamp(x - box * 0.25, pen.h * 0.13, cell.x, cell.x);
         lamp(x + box * 0.25, pen.h * 0.13, cell.y, cell.y);
         lamp(x, pen.h * 0.86, live && cell.sum, live ? cell.sum : "?");
@@ -163,7 +164,7 @@ export function ladder() {
       contact(at(0.42), y, "Desliga", !state.stop, true);
       contact(at(0.62), y, "Térmico", !state.hot, true);
       pen.dot(at(0.84), y, 24, { fill: third ? EMBER : PANEL, stroke: third ? EMBER : FAINT, width: 3 });
-      pen.text("M", at(0.84), y + 7, { align: "center", weight: 700, size: 20 });
+      pen.text("M", at(0.84), y + 7, { align: "center", weight: 700, size: 20, color: third ? OVER : INK });
     },
     caption: () => (state.hot ? "O relé térmico abriu: o motor para para não queimar." : state.stop ? "O botão desliga abre a linha e o motor para." : state.start ? "O botão liga fecha a linha e o motor parte." : state.motor ? "O botão já foi solto, mas o contato de selo mantém o motor ligado." : "Motor parado. Acione o botão liga."),
   };

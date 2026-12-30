@@ -11,6 +11,8 @@ const answers = new Map(Object.entries(saved && typeof saved === "object" ? save
 
 export const isStudied = (key) => studied.has(key);
 
+export const countStudied = (areaId, { id, topics }) => topics.filter(([topicId]) => studied.has(`${areaId}/${id}/${topicId}`)).length;
+
 export function setStudied(key, on) {
   if (on) studied.add(key);
   else studied.delete(key);

@@ -1,6 +1,6 @@
 import { h } from "../core/dom.js";
 import { decimal } from "../core/format.js";
-import { BLUE, EMBER, FAINT, GOLD, PANEL, PINK, SOFT } from "../engine/pen.js";
+import { BLUE, EMBER, FAINT, GOLD, PANEL, PINK, SOFT, WELL } from "../engine/colors.js";
 import { choice, range, stepper } from "./steps.js";
 
 export function mosaico() {
@@ -60,7 +60,7 @@ export function poincare() {
     draw(pen) {
       const r = pen.h * 0.46;
       const at = ([x, y]) => [pen.w / 2 + x * r, pen.h / 2 - y * r];
-      pen.dot(pen.w / 2, pen.h / 2, r, { fill: "#000000", stroke: SOFT });
+      pen.dot(pen.w / 2, pen.h / 2, r, { fill: WELL, stroke: SOFT });
       for (let ring = 1; ring < 6; ring++) for (let k = 0; k < 24; k++) { const [d, turn] = [Math.tanh(ring * 0.45), (k * Math.PI) / 12]; pen.dot(...at([d * Math.cos(turn), d * Math.sin(turn)]), 3.4 * (1 - d * d) + 0.4, { fill: FAINT }); }
       const sides = [0, 1, 2].map((k) => geodesic(corner(k), corner((k + 1) % 3)));
       pen.shape(sides.flat().map(at), BLUE, 0.35);

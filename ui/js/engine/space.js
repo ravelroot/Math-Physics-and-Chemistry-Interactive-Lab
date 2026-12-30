@@ -3,7 +3,7 @@ import { lattice } from "../science/lattices.js";
 import { ATOMS, molecule } from "../science/molecules.js";
 import { box, gear, platonic, prism, pyramid } from "../science/solids.js";
 import { compile } from "./expr.js";
-import { BLUE, INK, SERIES } from "./pen.js";
+import { BLUE, GRAY, INK, RULE, SERIES, SOFT } from "./colors.js";
 import { chosen, eachItem, parseScene, tint } from "./scene.js";
 
 const E = "expr";
@@ -119,7 +119,7 @@ function frameOf(name, state, args) {
     const shift = cross(along, side);
     for (let k = 0; k < order; k++) {
       const offset = scale(shift, (k - (order - 1) / 2) * 0.22 * size);
-      parts.push({ type: "rod", from: add(from, offset), to: add(to, offset), r: (thin ? 0.05 : order > 1 ? 0.07 : 0.1) * size, color: "#8D8791" });
+      parts.push({ type: "rod", from: add(from, offset), to: add(to, offset), r: (thin ? 0.05 : order > 1 ? 0.07 : 0.1) * size, color: GRAY });
     }
   }
   for (const { symbol, at } of model.atoms) parts.push({ type: "ball", at: place(at), r: ATOMS[symbol].r * radius * size, color: ATOMS[symbol].color });
@@ -154,13 +154,13 @@ const BUILD = {
   roda: (state, args) => { const [x, y, z, r, teeth, width, angle] = args.map((run) => run(state)); return [{ type: "faces", ...move(gear(Math.round(teeth), r, width, angle), [x, y, z]) }]; },
   eixos: (state, [size]) => {
     const reach = size(state);
-    return [["x", [reach, 0, 0]], ["y", [0, reach, 0]], ["z", [0, 0, reach]]].flatMap(([name, tip]) => [{ type: "arrow", from: scale(tip, -0.15), to: tip, color: "#BDB8C0", width: 1.6 }, { type: "label", at: scale(tip, 1.09), text: name, color: "#BDB8C0" }]);
+    return [["x", [reach, 0, 0]], ["y", [0, reach, 0]], ["z", [0, 0, reach]]].flatMap(([name, tip]) => [{ type: "arrow", from: scale(tip, -0.15), to: tip, color: SOFT, width: 1.6 }, { type: "label", at: scale(tip, 1.09), text: name, color: SOFT }]);
   },
   chao: (state, [size, z]) => {
     const [reach, level] = [size(state), z?.(state) ?? 0];
     const step = reach > 7 ? 2 : 1;
     const lines = [];
-    for (let k = -reach; k <= reach + 1e-9; k += step) lines.push({ type: "line", points: [[k, -reach, level], [k, reach, level]], color: "#4A464E", width: 1 }, { type: "line", points: [[-reach, k, level], [reach, k, level]], color: "#4A464E", width: 1 });
+    for (let k = -reach; k <= reach + 1e-9; k += step) lines.push({ type: "line", points: [[k, -reach, level], [k, reach, level]], color: RULE, width: 1 }, { type: "line", points: [[-reach, k, level], [reach, k, level]], color: RULE, width: 1 });
     return lines;
   },
   texto: (state, [x, y, z, words]) => [{ type: "label", at: [x(state), y(state), z(state)], text: words(state) }],

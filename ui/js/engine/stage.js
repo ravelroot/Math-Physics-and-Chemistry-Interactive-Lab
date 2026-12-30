@@ -1,5 +1,5 @@
 import { cross, normalize, sub } from "../core/math.js";
-import { channels } from "./canvas3.js";
+import { INK, RAMP, WELL, channels } from "./colors.js";
 
 const HEAD = "#version 300 es\nprecision highp float;\n";
 
@@ -12,7 +12,7 @@ vec3 lit(vec3 base, vec3 n, vec3 at) {
   float soft = 0.5 + 0.5 * dot(n, key);
   float shine = pow(max(dot(n, normalize(key + away)), 0.0), 48.0);
   float rim = pow(1.0 - max(dot(n, away), 0.0), 3.0);
-  return base * (0.16 + 0.92 * soft * soft) + vec3(0.34) * shine + base * rim * 0.42;
+  return base * (0.3 + 0.8 * soft * soft) + vec3(0.34) * shine + base * rim * 0.42;
 }`;
 
 const SOURCES = {
@@ -21,11 +21,8 @@ layout(location=0) in vec3 place; layout(location=1) in vec3 normal; layout(loca
 uniform mat4 view; out vec3 at; out vec3 n; out vec2 uv;
 void main() { at = place; n = normal; uv = cell; gl_Position = view * vec4(place, 1.0); }`, `${HEAD}
 in vec3 at; in vec3 n; in vec2 uv; out vec4 color;
-uniform vec3 tint; uniform vec4 look; uniform vec2 range;${LIGHT}
-vec3 ramp(float t) {
-  vec3 a = vec3(0.184, 0.663, 0.769), b = vec3(0.847, 0.282, 0.541), c = vec3(1.0, 0.788, 0.235);
-  return t < 0.5 ? mix(a, b, t * 2.0) : mix(b, c, t * 2.0 - 1.0);
-}
+uniform vec3 tint; uniform vec4 look; uniform vec2 range; uniform vec3 heat[3];${LIGHT}
+vec3 ramp(float t) { return t < 0.5 ? mix(heat[0], heat[1], t * 2.0) : mix(heat[1], heat[2], t * 2.0 - 1.0); }
 void main() {
   vec3 base = look.y > 0.5 ? ramp(clamp((at.z - range.x) / max(range.y - range.x, 1e-4), 0.0, 1.0)) : tint;
   vec3 c = lit(base, normalize(n), at);
@@ -81,7 +78,7 @@ function program(gl, [vertex, fragment]) {
   gl.linkProgram(made);
   if (!gl.getProgramParameter(made, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(made) || "o desenho não compilou");
   const spots = {};
-  for (const name of ["view", "eye", "tint", "look", "range", "screen"]) spots[name] = gl.getUniformLocation(made, name);
+  for (const name of ["view", "eye", "tint", "look", "range", "screen", "heat"]) spots[name] = gl.getUniformLocation(made, name);
   return { made, spots };
 }
 
@@ -137,6 +134,8 @@ function faceMesh({ vertices, faces }) {
   }
   return { data: new Float32Array(data), grid: false };
 }
+
+const HEAT = new Float32Array(RAMP.flat().map((value) => value / 255));
 
 export function createStage(canvas) {
   const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" });
@@ -206,6 +205,7 @@ export function createStage(canvas) {
     gl.uniform3fv(spots.tint, channels(part.color).map((v) => v / 255));
     gl.uniform4f(spots.look, part.alpha, part.ramp ? 1 : 0, grid ? 1 : 0, 0);
     gl.uniform2f(spots.range, part.low ?? 0, part.high ?? 1);
+    gl.uniform3fv(spots.heat, HEAT);
     gl.drawArrays(gl.TRIANGLES, 0, data.length / 8);
   }
 
@@ -221,7 +221,7 @@ export function createStage(canvas) {
       camera = orbit;
       const ratio = this.resize();
       gl.viewport(0, 0, size[0], size[1]);
-      gl.clearColor(0, 0, 0, 1);
+      gl.clearColor(...channels(WELL).map((value) => value / 255), 1);
       gl.disable(gl.BLEND);
       gl.depthMask(true);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -252,7 +252,7 @@ export function createStage(canvas) {
         } else if (part.type === "mesh" || part.type === "faces") {
           if (part.alpha < 0.98) clear.push(part);
           else paintMesh(part);
-          if (part.type === "faces" && !part.round && !part.plain) for (const face of part.faces) lines(face.map((i) => part.vertices[i]), { color: "#FFFFFF", alpha: 0.55, width: 1.6 }, true);
+          if (part.type === "faces" && !part.round && !part.plain) for (const face of part.faces) lines(face.map((i) => part.vertices[i]), { color: INK, alpha: 0.55, width: 1.6 }, true);
         }
       }
       flush("ball", lists.ball);

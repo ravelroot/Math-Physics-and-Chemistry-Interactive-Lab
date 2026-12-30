@@ -4,7 +4,7 @@
 
 | Versão | Suporte |
 |---|---|
-| 1.0.x | Sim |
+| 1.1.x | Sim |
 
 ## Como relatar uma vulnerabilidade
 

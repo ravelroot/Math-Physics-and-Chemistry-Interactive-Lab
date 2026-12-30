@@ -1,7 +1,7 @@
 import { decimal } from "../core/format.js";
 import { compile } from "./expr.js";
 import { Labels } from "./labels.js";
-import { FAINT, GOLD, INK, PANEL, SERIES, SOFT } from "./pen.js";
+import { FAINT, GOLD, INK, OVER, PANEL, SERIES, SOFT } from "./colors.js";
 import { eachItem, parseScene, tint } from "./scene.js";
 
 const E = "expr";
@@ -237,7 +237,7 @@ function lightColor(nanometers) {
   return [1, 2, 3].map((i) => Math.round(a[i] + (b[i] - a[i]) * t));
 }
 
-const HEAT = [[20, 24, 60], [47, 169, 196], [240, 236, 240], [255, 201, 60], [216, 72, 138]];
+const HEAT = [[31, 52, 66], [91, 147, 173], [244, 238, 226], [240, 196, 99], [126, 36, 28]];
 
 export function heatColor(value) {
   const at = Math.min(0.99999, Math.max(0, value)) * (HEAT.length - 1);
@@ -506,10 +506,10 @@ export function drawPlane(pen, scene) {
       const [x, y] = frame.at(...item.args.map((run) => run(state)));
       labels.keep({ left: x - 7, right: x + 7, top: y - 7, bottom: y + 7 });
     }
-    if (item.key === "texto") texts.push([item.args[2](state), spots, { color, size: item.thick ? (pen.small ? 17 : 22) : small, weight: item.thick ? 650 : 500, face: item.thick ? "Inter" : "Public Sans", halo: PANEL }, item]);
+    if (item.key === "texto") texts.push([item.args[2](state), spots, { color, size: item.thick ? (pen.small ? 17 : 22) : small, weight: item.thick ? 650 : 500, halo: PANEL }, item]);
     else if (item.name && LISTED.has(item.key)) {
       if (item !== previous) listed.push([color, item.name(state)]);
-    } else if (item.name && spots) names.push([item.name(state), Array.isArray(spots[0]) ? spots : [spots], { size: small, weight: 600, color: item.key === "fatia" || (item.filled && !item.alpha) ? INK : color, halo: item.key === "fatia" ? undefined : PANEL }, item]);
+    } else if (item.name && spots) names.push([item.name(state), Array.isArray(spots[0]) ? spots : [spots], { size: small, weight: 600, color: item.key === "fatia" && style.soft > 0.6 ? OVER : item.key === "fatia" || (item.filled && !item.alpha) ? INK : color, halo: item.key === "fatia" ? undefined : PANEL }, item]);
     previous = item;
   });
   for (const [nameX, , nameY] of scene.drags ?? []) {

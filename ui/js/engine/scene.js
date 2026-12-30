@@ -1,14 +1,13 @@
+import { TINTS } from "./colors.js";
 import { CONSTANTS, compile, scope } from "./expr.js";
 import { template } from "./template.js";
 
 const split = (text, mark) => text.split(mark).map((part) => part.trim());
 const values = (text) => split(text, ";").filter(Boolean);
 
-const COLORS = { azul: "#2FA9C4", laranja: "#E07B39", rosa: "#D8488A", ouro: "#FFC93C", branco: "#FFFFFF", cinza: "#8D8791", claro: "#BDB8C0", escuro: "#4A464E", verde: "#6FBF73", preto: "#000000" };
-
 const FLAGS = { tracejado: "dashed", fino: "thin", grosso: "thick", cheio: "filled", vazio: "hollow", liso: "smooth", malha: "wired" };
 
-const NAMED = new RegExp(`(^|;)\\s*nome\\s+(.*?)(?=$|;\\s*(?:se |luz |cor |(?:${[...Object.keys(COLORS), ...Object.keys(FLAGS)].join("|")})\\s*(?:;|$)))`);
+const NAMED = new RegExp(`(^|;)\\s*nome\\s+(.*?)(?=$|;\\s*(?:se |luz |cor |(?:${[...Object.keys(TINTS), ...Object.keys(FLAGS)].join("|")})\\s*(?:;|$)))`);
 
 function options(text) {
   const found = { color: null, paint: null, name: null, when: null, alpha: null };
@@ -19,7 +18,7 @@ function options(text) {
   for (const part of values(rules)) {
     const [key, ...rest] = part.split(" ");
     const value = rest.join(" ");
-    if (Object.hasOwn(COLORS, part)) found.color = COLORS[part];
+    if (Object.hasOwn(TINTS, part)) found.color = part;
     else if (Object.hasOwn(FLAGS, part)) found[FLAGS[part]] = true;
     else if (key === "se") found.when = compile(value);
     else if (key === "luz") found.alpha = compile(value);
@@ -175,10 +174,10 @@ export function timeline(scene) {
 }
 
 export function tint(item, state) {
-  if (!item.paint) return item.color;
-  const name = item.paint(state);
-  if (!Object.hasOwn(COLORS, name)) throw new SyntaxError(`cor "${name}" não existe`);
-  return COLORS[name];
+  const name = item.paint ? item.paint(state) : item.color;
+  if (name === null) return null;
+  if (!Object.hasOwn(TINTS, name)) throw new SyntaxError(`cor "${name}" não existe`);
+  return TINTS[name];
 }
 
 export const chosen = (state, word) => (word in state ? String(state[word]) : word);

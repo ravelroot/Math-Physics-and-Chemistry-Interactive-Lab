@@ -1,11 +1,11 @@
 import { button, h, icon } from "../core/dom.js";
-import { areas } from "../content/index.js";
+import { attachPointer } from "../core/pointer.js";
+import { areas, findArea } from "../content/index.js";
 import { scenes } from "../content/lab.js";
 import { createField } from "../engine/figure.js";
 import { Orbit } from "../engine/orbit.js";
 import { derive, speech, timeline } from "../engine/scene.js";
 import { buildSpace, parseSpace } from "../engine/space.js";
-import { attachPointer } from "../core/pointer.js";
 import { header } from "./header.js";
 
 const IDLE = 3.5;
@@ -22,18 +22,16 @@ async function modelOf({ source, sim }) {
 }
 
 export function createLabView(app, stage) {
-  const title = h("h2");
-  const note = h("p");
-  const words = h("p", { class: "status" });
-  const fields = h("div", { class: "group-body" });
-  const tags = h("div", { class: "tags", "aria-hidden": "true" });
   const camera = new Orbit({ min: 1.5, max: 60 });
-  const playButton = h("button", { class: "btn main", type: "button", onClick: () => toggle() });
-  const track = h("input", { type: "range", min: 0, max: 1000, step: 1, value: 0, "aria-label": "Linha do tempo", onInput: () => { toggle(false); model.play.set(Number(track.value) / 1000); redraw(true); } });
-  const browse = h("button", { class: "btn browse", type: "button", "aria-expanded": "false", onClick: () => openDrawer(drawer.hidden) }, "Simulações");
-  const panel = h("aside", { class: "panel", "aria-label": "Ajustes da simulação" },
-    h("details", { class: "group", open: true }, h("summary", null, "Ajustes"), fields),
-    h("p", { class: "hint" }, "Arraste para girar e use a roda para aproximar. Espaço inicia e pausa."));
+  const narrow = window.matchMedia("(max-width:1080px)");
+  const place = h("p", { class: "scene-place" });
+  const title = h("h1");
+  const note = h("p");
+  const words = h("p", { class: "scene-words" });
+  const fields = h("div", { class: "fields-list" });
+  const tags = h("div", { class: "tags", "aria-hidden": "true" });
+  const counter = h("span");
+  const method = h("span");
   let scene = null;
   let model = null;
   let controls = [];
@@ -44,26 +42,45 @@ export function createLabView(app, stage) {
   let ticket = 0;
   let nodes = [];
 
+  const tool = (name, label, onClick, extra = {}) => h("button", { class: "tool", type: "button", "aria-label": label, title: label, onClick, ...extra }, icon(name));
+  const playButton = h("button", { class: "btn main play", type: "button", onClick: () => toggle() });
+  const track = h("input", { type: "range", min: 0, max: 1000, step: 1, value: 0, "aria-label": "Linha do tempo", onInput: () => { toggle(false); model.play.set(Number(track.value) / 1000); redraw(true); } });
+  const lesson = button("Estudar este assunto", () => app.go("estudar", ...scene.lesson.split("/")), "main");
+  const cards = scenes.map((item) => h("button", { type: "button", onClick: () => app.go("laboratorio", item.id) }, item.name));
   const groups = areas.map((area) => [area, scenes.filter((item) => item.area === area.id)]).filter(([, list]) => list.length);
-  const cards = scenes.map((item) => h("button", { type: "button", "data-scene": item.id, onClick: () => app.go("laboratorio", item.id) }, h("strong", null, item.name)));
-  const drawer = h("aside", { class: "drawer", "aria-label": "Simulações", hidden: true },
-    h("div", { class: "drawer-head" }, h("h2", null, "Simulações"), h("button", { class: "btn square", type: "button", "aria-label": "Fechar as simulações", onClick: () => openDrawer(false) }, icon("close"))),
-    h("div", { class: "presets" }, groups.map(([area, list]) => [h("h3", null, area.name), list.map((item) => cards[scenes.indexOf(item)])])));
-  const lesson = button("Estudar este assunto", () => app.go("estudar", ...scene.lesson.split("/")), "quiet");
-  const panelToggle = h("button", { class: "btn square", type: "button", "aria-label": "Mostrar ou esconder ajustes", title: "Ajustes", "aria-expanded": "true", onClick: () => panelToggle.setAttribute("aria-expanded", String(!view.classList.toggle("closed"))) }, icon("panel"));
-  const view = h("section", { class: "view simulation", "aria-label": "Laboratório" },
-    header("laboratorio", app, button("Esconder tudo", () => view.classList.add("clean"), "quiet hide-all", { title: "Esconder a interface (H)" }), panelToggle),
-    tags, panel, drawer,
-    h("div", { class: "caption" }, title, note, words,
-      h("div", { class: "timebar" }, playButton, track),
-      h("div", { class: "actions" }, browse, lesson, button("Anterior", () => step(-1), "quiet"), button("Próxima", () => step(1), "quiet"))),
-    button("Mostrar a interface", () => view.classList.remove("clean"), "restore"));
 
-  function openDrawer(on) {
-    drawer.hidden = !on;
-    view.classList.toggle("browsing", on);
-    browse.setAttribute("aria-expanded", String(on));
-    if (on) cards[scenes.indexOf(scene)]?.scrollIntoView({ block: "nearest" });
+  const sides = {
+    left: { panel: h("aside", { class: "side side-left", "aria-label": "Simulações" }, groups.map(([area, list]) => h("details", { open: true }, h("summary", null, area.short, h("span", null, String(list.length))), list.map((item) => cards[scenes.indexOf(item)])))) },
+    right: { panel: h("aside", { class: "side side-right", "aria-label": "Simulação aberta" },
+      h("section", null, place, title, note, lesson),
+      h("section", null, h("h2", null, "Agora"), words),
+      h("section", null, h("h2", null, "Ajustes"), fields)) },
+  };
+  sides.left.button = tool("list", "Mostrar ou esconder as simulações", () => open("left"));
+  sides.right.button = tool("tune", "Mostrar ou esconder os ajustes", () => open("right"));
+
+  const view = h("section", { class: "view lab", "aria-label": "Laboratório" },
+    header("laboratorio", app), sides.left.panel,
+    h("div", { class: "stage" }, stage.canvas, tags,
+      h("div", { class: "toolbar", role: "group", "aria-label": "Controles da simulação" },
+        sides.left.button, h("i"), tool("back", "Simulação anterior (←)", () => step(-1)), playButton, track, tool("next", "Próxima simulação (→)", () => step(1)), h("i"),
+        tool("hide", "Esconder a interface (H)", () => clean(true)), sides.right.button),
+      button("Mostrar a interface", () => clean(false), "restore")),
+    sides.right.panel,
+    h("footer", { class: "statusbar" }, counter, method, h("span", { class: "statusbar-keys" }, "Arraste para girar, use a roda para aproximar. Espaço pausa, H esconde a interface.")));
+
+  function open(name, on = view.classList.contains(`no-${name}`)) {
+    view.classList.toggle(`no-${name}`, !on);
+    sides[name].button.setAttribute("aria-expanded", String(on));
+    if (on && narrow.matches) open(name === "left" ? "right" : "left", false);
+    if (on && scene) cards[scenes.indexOf(scene)].scrollIntoView({ block: "nearest" });
+  }
+
+  const clean = (on) => view.classList.toggle("clean", on);
+
+  function fit() {
+    open("left", !narrow.matches);
+    open("right", !narrow.matches);
   }
 
   function step(way) {
@@ -76,21 +93,21 @@ export function createLabView(app, stage) {
     playButton.replaceChildren(icon(on ? "pause" : "play"), on ? "Pausar" : "Reproduzir");
   }
 
-  function place(labels) {
+  function label(list) {
     const project = camera.projector(stage.canvas.clientWidth, stage.canvas.clientHeight);
-    while (nodes.length < labels.length) {
+    while (nodes.length < list.length) {
       const node = h("span", { class: "tag" });
       nodes.push(node);
       tags.append(node);
     }
     nodes.forEach((node, i) => {
-      const label = labels[i];
-      node.hidden = !label;
-      if (!label) return;
-      const [x, y, , size] = project(label.at);
-      if (node.textContent !== label.text) node.textContent = label.text;
-      node.style.setProperty("color", label.color);
-      node.style.setProperty("transform", `translate(${x}px, ${y - (label.lift ?? 0) * size - 26}px)`);
+      const item = list[i];
+      node.hidden = !item;
+      if (!item) return;
+      const [x, y, , size] = project(item.at);
+      if (node.textContent !== item.text) node.textContent = item.text;
+      node.style.setProperty("color", item.color);
+      node.style.setProperty("transform", `translate(${x}px, ${y - (item.lift ?? 0) * size - 28}px)`);
     });
   }
 
@@ -98,7 +115,7 @@ export function createLabView(app, stage) {
     if (!model) return;
     const parts = model.parts();
     stage.render(parts, camera);
-    place(parts.filter((part) => part.type === "label"));
+    label(parts.filter((part) => part.type === "label"));
     if (sync) for (const field of controls) field.sync();
     if (model.play?.set) track.value = model.play.get() * 1000;
     const text = model.caption?.() ?? "";
@@ -135,9 +152,13 @@ export function createLabView(app, stage) {
     if (now !== ticket) return;
     scene = next;
     model = made;
+    const at = scenes.indexOf(scene);
     camera.place({ target: [0, 0, 0], ...model.view }, true);
+    place.textContent = findArea(scene.area).name;
     title.textContent = scene.name;
     note.textContent = scene.note;
+    counter.textContent = `Simulação ${at + 1} de ${scenes.length}`;
+    method.textContent = scene.sim ? "Calculada em tempo real" : "Desenhada por fórmulas";
     controls = (model.controls ?? []).map((control) => createField(control, model.state, (changed) => {
       if (model.play?.set && changed.kind === "range") toggle(false);
       model.changed?.(changed);
@@ -147,7 +168,9 @@ export function createLabView(app, stage) {
     track.hidden = !model.play?.set;
     playButton.hidden = !model.play;
     lesson.hidden = !scene.lesson;
-    cards.forEach((card) => card.setAttribute("aria-pressed", String(card.dataset.scene === scene.id)));
+    cards.forEach((card, i) => card.setAttribute("aria-pressed", String(i === at)));
+    cards[at].scrollIntoView({ block: "nearest" });
+    if (narrow.matches) open("left", false);
     toggle(Boolean(model.play) && !app.calm());
     redraw(true);
     app.retitle();
@@ -155,17 +178,19 @@ export function createLabView(app, stage) {
 
   const touch = () => { idle = 0; };
   attachPointer(stage.canvas, {
-    drag: (dx, dy) => { if (running) { touch(); camera.drag(dx, dy); } },
-    zoom: (amount) => { if (running) { touch(); camera.zoom(amount); } },
+    drag: (dx, dy) => { touch(); camera.drag(dx, dy); },
+    zoom: (amount) => { touch(); camera.zoom(amount); },
   });
-  if (window.innerWidth < 860) panelToggle.click();
+  stage.canvas.addEventListener("pointerdown", () => {
+    if (narrow.matches) fit();
+  });
+  narrow.addEventListener("change", fit);
+  fit();
 
   return {
     element: view,
     title: () => scene?.name ?? "Laboratório",
     async enter(id) {
-      stage.canvas.hidden = false;
-      openDrawer(false);
       if (!scene || (id && id !== scene.id)) await show(id);
       if (running) return;
       running = true;
@@ -174,21 +199,23 @@ export function createLabView(app, stage) {
     },
     leave() {
       running = false;
-      stage.canvas.hidden = true;
     },
     key(event) {
       if (event.key === " " && !event.target.closest("button, summary")) toggle();
-      else if (event.key.toLowerCase() === "h") view.classList.toggle("clean");
+      else if (event.key.toLowerCase() === "h") clean(!view.classList.contains("clean"));
       else if (event.key === "ArrowRight" && !event.target.matches("input")) step(1);
       else if (event.key === "ArrowLeft" && !event.target.matches("input")) step(-1);
       else return false;
       return true;
     },
     escape() {
-      if (view.classList.contains("clean")) view.classList.remove("clean");
-      else if (!drawer.hidden) openDrawer(false);
-      else return false;
-      return true;
+      if (view.classList.contains("clean")) {
+        clean(false);
+        return true;
+      }
+      const shown = ["left", "right"].find((name) => narrow.matches && !view.classList.contains(`no-${name}`));
+      if (shown) open(shown, false);
+      return Boolean(shown);
     },
   };
 }

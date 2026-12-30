@@ -32,7 +32,7 @@ export function createSearch(app) {
   const results = h("ul", { class: "search-results" });
   const status = h("p", { class: "search-status", "aria-live": "polite" });
   const dialog = h("dialog", { class: "search", "aria-label": "Buscar", onClick: (event) => { if (event.target === dialog) close(); } },
-    h("div", { class: "search-box" }, h("div", { class: "search-field" }, icon("search"), input, h("button", { class: "btn square", type: "button", "aria-label": "Fechar a busca", onClick: () => close() }, icon("close"))), status, results));
+    h("div", { class: "search-box" }, h("div", { class: "search-field" }, icon("search"), input, h("button", { class: "btn icon ghost", type: "button", "aria-label": "Fechar a busca", onClick: () => close() }, icon("close"))), status, results));
 
   function update() {
     found = rank(list, input.value);

@@ -8,17 +8,13 @@ from playwright.sync_api import sync_playwright
 
 RAIZ = Path(__file__).resolve().parent.parent
 DESTINO = RAIZ / "docs" / "images"
+PALETA = "if (location.protocol !== 'about:') localStorage.setItem('eixo.paleta', JSON.stringify('bento'))"
 ARGUMENTOS = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
 
 
 class Silencioso(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *_):
         pass
-
-
-def simulacoes(pagina):
-    pagina.click(".browse")
-    pagina.wait_for_timeout(900)
 
 
 def topico(nome, parte=0.5):
@@ -56,13 +52,23 @@ def busca(pagina):
     pagina.wait_for_timeout(500)
 
 
+def paletas(pagina):
+    pagina.get_by_role("button", name="Paleta de cores").click()
+    pagina.wait_for_timeout(500)
+
+
+def escuro(pagina):
+    pagina.get_by_role("button", name="Trocar entre tema claro e escuro").click()
+    pagina.wait_for_timeout(900)
+
+
 def esperar(tempo):
     return lambda pagina: pagina.wait_for_timeout(tempo)
 
 
 TELAS = [
     ("laboratorio", "#/laboratorio/ondulacao", None),
-    ("simulacoes", "#/laboratorio/toro", simulacoes),
+    ("simulacoes", "#/laboratorio/toro", None),
     ("robo", "#/laboratorio/robo", esperar(3500)),
     ("motor", "#/laboratorio/motor", esperar(700)),
     ("lorenz", "#/laboratorio/lorenz", esperar(26000)),
@@ -78,6 +84,9 @@ TELAS = [
     ("exercicio", "#/exercicios/matematica/financeira", solucao),
     ("calculadora", "#/estudar/fisica/relatividade", calculadora),
     ("busca", "#/estudar", busca),
+    ("paletas", "#/estudar/geometria/conicas", paletas),
+    ("escuro", "#/laboratorio/ondulacao", escuro),
+    ("escuro-aula", "#/estudar/fisica/relatividade", topico("massa-e-energia", 0.7)),
 ]
 
 
@@ -96,6 +105,7 @@ def main():
     with sync_playwright() as p:
         navegador = p.chromium.launch(args=ARGUMENTOS, executable_path=os.environ.get("NAVEGADOR") or None, chromium_sandbox=False)
         pagina = navegador.new_page(viewport={"width": 1440, "height": 810})
+        pagina.add_init_script(PALETA)
         abrir_na_metade(pagina, endereco)
         pagina.screenshot(path=DESTINO / "abertura.png")
         for nome, caminho, preparar in TELAS:

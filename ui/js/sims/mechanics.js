@@ -1,5 +1,5 @@
 import { decimal } from "../core/format.js";
-import { BLUE, EMBER, GOLD, INK, PINK, SOFT } from "../engine/pen.js";
+import { BLUE, EMBER, GOLD, INK, PINK, SOFT } from "../engine/colors.js";
 import { ball, line, rod, rungeKutta, slider } from "./shared.js";
 
 const STEP = 1 / 240;
@@ -92,7 +92,7 @@ export function lorenz() {
 export function orbitas() {
   const state = { mass: 1, moon: 0.03, speed: 1 };
   let bodies = [];
-  const looks = [[GOLD, 0.42], [BLUE, 0.13], [EMBER, 0.1], [PINK, 0.17]];
+  const looks = () => [[GOLD, 0.42], [BLUE, 0.13], [EMBER, 0.1], [PINK, 0.17]];
   function restart() {
     const circle = (r, m, tilt) => ({ m, at: [r, 0, 0], v: [0, Math.sqrt(10 / r) * Math.cos(tilt), Math.sqrt(10 / r) * Math.sin(tilt)], trail: [] });
     bodies = [{ m: 10 * state.mass, at: [0, 0, 0], v: [0, 0, 0], trail: [] }, circle(1.5, 0.01, 0), circle(2.4, state.moon * 10, 0.06), circle(3.8, 0.05, -0.1)];
@@ -121,7 +121,7 @@ export function orbitas() {
       step(seconds * state.speed);
       for (const body of bodies) { body.trail.push(body.at); if (body.trail.length > 420) body.trail.shift(); }
     } },
-    parts: () => bodies.flatMap(({ at, trail }, i) => [ball(at, looks[i][1], looks[i][0]), line(trail, looks[i][0], 1.8, 0.7)]),
+    parts: () => bodies.flatMap(({ at, trail }, i) => [ball(at, looks()[i][1], looks()[i][0]), line(trail, looks()[i][0], 1.8, 0.7)]),
     caption() {
       const speed = Math.hypot(...bodies[1].v);
       return `Cada corpo puxa todos os outros. ${state.mass < 0.55 ? "Estrela leve demais: os planetas escapam." : state.moon > 0.12 ? "O segundo planeta é tão pesado que bagunça as órbitas." : "O sistema é estável."} O planeta de dentro anda a ${decimal(speed, 2)}.`;

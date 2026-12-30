@@ -9,6 +9,10 @@ export async function fillScreen() {
   await Promise.race([resized, new Promise((done) => setTimeout(done, PATIENCE))]);
 }
 
+export function dressWindow(color, dark) {
+  native?.postMessage(`aparencia ${dark ? "escuro" : "claro"} ${color}`);
+}
+
 export function leaveFullscreen() {
   native?.postMessage("tela-cheia-sair");
 }

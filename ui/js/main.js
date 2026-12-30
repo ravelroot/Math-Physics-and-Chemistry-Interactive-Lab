@@ -1,3 +1,4 @@
+import { startAppearance } from "./core/appearance.js";
 import { h } from "./core/dom.js";
 import { fillScreen, leaveFullscreen, toggleFullscreen } from "./core/host.js";
 import { reducedMotion } from "./core/motion.js";
@@ -65,6 +66,7 @@ window.addEventListener("keydown", (event) => {
   }
   if (event.target.matches?.("input:not([type=range]), select, textarea") && event.key !== "Escape") return;
   if (event.key === "Escape") {
+    if (document.querySelector(":popover-open")) return;
     if (!document.fullscreenElement && !current?.escape?.()) leaveFullscreen();
     return;
   }
@@ -77,11 +79,12 @@ window.addEventListener("keydown", (event) => {
 });
 
 async function start() {
+  startAppearance();
   await splash.run(async (show) => {
     await show(0.1);
     await document.fonts.ready;
     await show(0.35);
-    stage = createStage(document.getElementById("palco"));
+    stage = createStage(h("canvas", { id: "palco", "aria-hidden": "true" }));
     await show(0.6);
     await fillScreen();
     await apply();

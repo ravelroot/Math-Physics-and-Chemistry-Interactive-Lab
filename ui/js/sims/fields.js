@@ -1,5 +1,5 @@
 import { decimal } from "../core/format.js";
-import { BLUE, EMBER, GOLD, PINK } from "../engine/pen.js";
+import { BLUE, EMBER, GOLD, PINK } from "../engine/colors.js";
 import { ball, frame, segments, slider, surface } from "./shared.js";
 
 const SIDE = 64;

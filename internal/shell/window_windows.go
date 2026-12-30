@@ -134,6 +134,8 @@ type monitorInfo struct {
 
 type Options struct {
 	DataDir   string
+	Look      Look
+	OnLook    func(Look)
 	OnFailure func(error)
 }
 
@@ -159,7 +161,7 @@ func New(o Options) (*Window, error) {
 	if err := w.create(); err != nil {
 		return nil, err
 	}
-	w.darken()
+	w.dress()
 	w.show()
 	w.embed()
 	w.ready = true
@@ -184,7 +186,7 @@ func (w *Window) create() error {
 		return handle
 	}
 	cursor, _, _ := procLoadCursor.Call(0, cursorArrow)
-	brush, _, _ := procCreateSolidBrush.Call(0)
+	brush, _, _ := procCreateSolidBrush.Call(uintptr(w.options.Look.colorRef()))
 	class := windowClass{Procedure: windows.NewCallback(windowProcedure), Instance: instance, Icon: icon(metricIcon), SmallIcon: icon(metricSmallIcon), Cursor: cursor, Background: brush, ClassName: name}
 	class.Size = uint32(unsafe.Sizeof(class))
 	if atom, _, err := procRegisterClass.Call(uintptr(unsafe.Pointer(&class))); atom == 0 {
@@ -255,7 +257,7 @@ func (w *Window) embed() {
 	}
 	_ = b.PutIsGeneralAutofillEnabled(false)
 	_ = b.PutIsPasswordAutosaveEnabled(false)
-	b.SetBackgroundColour(0, 0, 0, 255)
+	b.SetBackgroundColour(w.options.Look.Red, w.options.Look.Green, w.options.Look.Blue, 255)
 	b.Resize()
 	b.Navigate(origin + "/")
 }
@@ -309,7 +311,20 @@ func (w *Window) receive(message string) {
 		w.setFullscreen(false)
 	case windowFill:
 		w.maximize()
+	default:
+		w.change(message)
 	}
+}
+
+func (w *Window) change(message string) {
+	look, ok := ParseLook(message)
+	if !ok || look == w.options.Look {
+		return
+	}
+	w.options.Look = look
+	w.dress()
+	w.browser.SetBackgroundColour(look.Red, look.Green, look.Blue, 255)
+	w.options.OnLook(look)
 }
 
 func (w *Window) maximize() {
@@ -350,8 +365,11 @@ func styleOffset() uintptr {
 	return uintptr(index)
 }
 
-func (w *Window) darken() {
-	enabled, caption := uint32(1), uint32(0)
+func (w *Window) dress() {
+	enabled, caption := uint32(0), w.options.Look.colorRef()
+	if w.options.Look.Dark {
+		enabled = 1
+	}
 	_, _, _ = procSetWindowAttr.Call(w.handle, attributeDark, uintptr(unsafe.Pointer(&enabled)), unsafe.Sizeof(enabled))
 	_, _, _ = procSetWindowAttr.Call(w.handle, attributeCaption, uintptr(unsafe.Pointer(&caption)), unsafe.Sizeof(caption))
 }

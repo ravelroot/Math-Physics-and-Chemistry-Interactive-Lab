@@ -2,6 +2,33 @@
 
 Todas as mudanças relevantes deste projeto são registradas aqui. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [1.1.1] - 2026-12-30
+
+### Alterado
+- **Logo novo:** os dois eixos com setas, o ponto e as projeções, redesenhados em uma malha de 13 por 13, a mesma construção dos logos do Crivo, do Ocelo e do Rumo.
+- **Tamanhos pequenos nítidos:** o ícone do Windows, o do navegador e o do cabeçalho seguem a grade de pixels da tela, sem borrar.
+- **Capturas de tela, manual e documento do banco** atualizados com o logo novo.
+
+### Removido
+- Fontes DM Mono e Public Sans, que a interface não usa desde a 1.1.0.
+
+## [1.1.0] - 2026-12-29
+
+### Adicionado
+- **Tema claro e escuro:** começa no tema do sistema, e o botão no alto troca na hora, inclusive as cores das figuras e das cenas em 3D.
+- **Quatro paletas de cores:** Eixo, Bento, Sonda e Nexo, as mesmas do Crivo, do Grafo e do Rumo.
+- **Progresso à vista:** a tela Estudar mostra quantos tópicos já foram e o botão para continuar de onde parou. Cada módulo mostra a sua barra, e o índice da aula marca os tópicos estudados.
+- **Teste de contraste** nas oito combinações de tema e paleta.
+
+### Alterado
+- **Interface redesenhada** no estilo do Crivo, do Grafo e do Rumo, com fundo bege, destaque bordô, cartões e cantos arredondados.
+- **Estudar:** as matérias e os módulos viraram cartões, com os tópicos de cada módulo à mostra.
+- **Laboratório:** a lista de simulações fica à esquerda, a explicação e os ajustes à direita, os controles embaixo da cena e uma barra de status no rodapé. Em janelas pequenas, os painéis abrem por cima da cena.
+- **Exercícios:** os filtros ficam ao lado do exercício, com a quantidade de cada matéria.
+- **Fontes:** Newsreader nos títulos, Inter nos textos e IBM Plex Mono nos números.
+- **Janela do Windows:** a barra de título acompanha o tema.
+- Mexer na linha do tempo ou em um ajuste tira o botão de play de cima da figura.
+
 ## [1.0.1] - 2026-12-29
 
 ### Corrigido

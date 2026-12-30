@@ -8,7 +8,7 @@ export const paragraphs = (items) => items.map((text) => h("p", null, rich(text)
 
 export function math({ formulas, symbols }) {
   if (!formulas.length && !symbols.length) return null;
-  return h("div", { class: "math" },
+  return h("div", { class: "card math" },
     h("h3", null, formulas.length > 1 ? "As fórmulas" : "A fórmula"),
     formulas.map((source) => tex(source, true)),
     symbols.length > 0 && h("dl", { class: "symbols" }, symbols.map(([symbol, meaning]) => h("div", null, h("dt", null, tex(symbol)), h("dd", null, rich(meaning))))));
@@ -41,16 +41,16 @@ export function calculator({ title, fields, outputs }) {
     return h("label", { class: "field" }, h("span", null, label), input, note);
   });
   refresh();
-  return h("div", { class: "calculator" }, h("h3", null, title), h("div", { class: "fields" }, inputs), results);
+  return h("div", { class: "card calculator" }, h("h3", null, title), h("div", { class: "fields" }, inputs), results);
 }
 
 export function exercise({ question, steps, answer }, { key, number, done }) {
   let shown = 0;
   const list = h("ol", { class: "solution" });
   const verdict = h("p", { class: "solution-answer", hidden: true }, h("strong", null, "Resposta: "), rich(answer));
-  const next = button("Ver o primeiro passo", () => reveal(1), "");
-  const all = button("Ver tudo", () => reveal(steps.length), "quiet");
-  const marks = h("div", { class: "actions marks", hidden: true }, [[true, "Acertei"], [false, "Errei"]].map(([right, text]) => h("button", { class: "btn quiet", type: "button", "aria-pressed": String(answerOf(key) === right), onClick: (event) => {
+  const next = button("Ver o primeiro passo", () => reveal(1), "main");
+  const all = button("Ver tudo", () => reveal(steps.length));
+  const marks = h("div", { class: "actions marks", hidden: true }, [[true, "Acertei"], [false, "Errei"]].map(([right, text]) => h("button", { class: "btn", type: "button", "aria-pressed": String(answerOf(key) === right), onClick: (event) => {
     setAnswer(key, right);
     for (const node of event.currentTarget.parentElement.children) node.setAttribute("aria-pressed", String(node === event.currentTarget));
     done?.(right);
@@ -67,7 +67,7 @@ export function exercise({ question, steps, answer }, { key, number, done }) {
     marks.hidden = false;
   }
 
-  return h("section", { class: "exercise" },
+  return h("section", { class: "card exercise" },
     h("h3", null, number ? `Exercício ${number}` : "Exercício resolvido"),
     h("p", { class: "question" }, rich(question)), list, verdict,
     h("div", { class: "actions" }, next, steps.length > 1 && all), marks);

@@ -10,7 +10,7 @@ import (
 	"eixo/internal/shell"
 )
 
-var version = "1.0.1"
+var version = "1.1.1"
 
 const maxLogBytes = 1 << 20
 
@@ -56,8 +56,17 @@ func prepare() (string, *os.File, error) {
 
 func run(dir string) error {
 	slog.Info("iniciando", "versão", version)
+	lookFile := filepath.Join(dir, "aparencia.txt")
+	saved, _ := os.ReadFile(lookFile)
+	look, _ := shell.ParseLook(string(saved))
 	window, err := shell.New(shell.Options{
 		DataDir: filepath.Join(dir, "webview"),
+		Look:    look,
+		OnLook: func(look shell.Look) {
+			if err := os.WriteFile(lookFile, []byte(look.String()), 0o600); err != nil {
+				slog.Warn("a aparência não foi guardada", "erro", err)
+			}
+		},
 		OnFailure: func(err error) {
 			slog.Error("WebView2", "erro", err)
 			platform.Inform("Eixo", "A janela do Eixo parou de responder. Abra o programa de novo.\n\n"+err.Error())

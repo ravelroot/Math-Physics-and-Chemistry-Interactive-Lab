@@ -86,7 +86,7 @@ class Interface(unittest.TestCase):
             self.assertLessEqual(medidas["largura"], 64)
             self.assertGreater(medidas["abaixo"], 0)
             self.assertLessEqual(medidas["altura"], 2)
-            self.assertEqual(medidas["fundo"], "rgb(0, 0, 0)")
+            self.assertEqual(medidas["fundo"], "rgb(241, 235, 225)")
             self.pagina.wait_for_selector("#abertura", state="detached")
             passos = [int(passo) for passo in self.pagina.evaluate("window.passos")]
             self.assertEqual(passos, sorted(passos))
@@ -116,43 +116,43 @@ class Interface(unittest.TestCase):
         self.pagina.wait_for_selector("#abertura", state="detached")
         self.pagina.keyboard.press("F11")
         self.pagina.keyboard.press("Escape")
-        self.assertEqual(self.pagina.evaluate("window.pedidos"), [["janela-cheia", True], ["tela-cheia", False], ["tela-cheia-sair", False]])
+        self.pagina.get_by_role("button", name="Trocar entre tema claro e escuro").click()
+        self.assertEqual(self.pagina.evaluate("window.pedidos"), [["aparencia claro #f1ebe1", True], ["janela-cheia", True], ["tela-cheia", False], ["tela-cheia-sair", False], ["aparencia escuro #271e1a", False]])
 
     def test_abre_no_laboratorio(self):
         self.abrir()
         self.assertEqual(self.pagina.locator(".tabs button").all_inner_texts(), ["Laboratório", "Estudar", "Exercícios"])
-        self.assertTrue(self.pagina.locator(".caption h2").inner_text())
-        self.assertIn("Pausar", self.pagina.locator(".timebar").inner_text())
+        self.assertTrue(self.pagina.locator(".side-right h1").inner_text())
+        self.assertIn("Pausar", self.pagina.locator(".play").inner_text())
         self.assertGreater(len(self.pagina.locator("#palco").screenshot()), 20000)
 
     def test_todas_as_cenas_abrem_e_se_movem(self):
-        self.abrir("#/laboratorio", ".simulation")
-        cenas = self.pagina.locator(".presets button")
+        self.abrir("#/laboratorio", ".lab")
+        cenas = self.pagina.locator(".side-left button")
         self.assertGreaterEqual(cenas.count(), 45)
         for i in range(cenas.count()):
-            self.pagina.locator(".browse").click()
             nome = cenas.nth(i).inner_text()
             cenas.nth(i).click()
-            expect(self.pagina.locator(".caption h2")).to_have_text(nome)
+            expect(self.pagina.locator(".side-right h1")).to_have_text(nome)
             self.pagina.wait_for_timeout(120)
-            self.texto_inteiro(".simulation")
+            self.texto_inteiro(".lab")
 
     def test_play_pausa_e_ajustes_do_laboratorio(self):
-        self.abrir("#/laboratorio/toro", ".simulation")
-        tocar = self.pagina.locator(".timebar button")
+        self.abrir("#/laboratorio/toro", ".lab")
+        tocar = self.pagina.locator(".play")
         self.pagina.keyboard.press("Space")
         expect(tocar).to_have_text("Reproduzir")
         tocar.click()
         expect(tocar).to_have_text("Pausar")
         campo = self.pagina.get_by_role("slider", name="Raio do tubo")
-        antes = self.pagina.locator(".caption .status").inner_text()
+        antes = self.pagina.locator(".scene-words").inner_text()
         campo.fill("1.5")
         expect(tocar).to_have_text("Reproduzir")
-        self.assertNotEqual(self.pagina.locator(".caption .status").inner_text(), antes)
+        self.assertNotEqual(self.pagina.locator(".scene-words").inner_text(), antes)
         self.pagina.keyboard.press("h")
-        self.assertTrue(self.pagina.locator(".simulation.clean").count())
+        self.assertTrue(self.pagina.locator(".lab.clean").count())
         self.pagina.keyboard.press("Escape")
-        self.assertFalse(self.pagina.locator(".simulation.clean").count())
+        self.assertFalse(self.pagina.locator(".lab.clean").count())
         self.pagina.get_by_role("button", name="Estudar este assunto").click()
         self.pagina.wait_for_selector(".chapter")
 
@@ -175,7 +175,7 @@ class Interface(unittest.TestCase):
         expect(self.pagina.locator(".chapter-title")).to_have_text(nome)
         self.pagina.keyboard.press("Escape")
         self.pagina.wait_for_selector(".chooser")
-        self.assertIn(nome, self.pagina.locator(".chooser-head").inner_text())
+        self.assertIn(nome, self.pagina.locator(".progress-card").inner_text())
 
     def test_topico_com_figura_animada(self):
         self.abrir("#/estudar/matematica/afim-quadratica", ".part .figure")
@@ -225,7 +225,7 @@ class Interface(unittest.TestCase):
                 self.pagina.wait_for_timeout(1500)
                 self.assertAlmostEqual(self.topo("regras-de-derivacao"), 28, delta=2)
                 self.assertTrue(self.pagina.url.endswith("#/estudar/matematica/derivadas/regras-de-derivacao"))
-                self.pagina.locator(".neighbors .main").click()
+                self.pagina.locator(".neighbors .next").click()
                 expect(self.pagina.locator(".chapter-title")).to_have_text("Aplicações das derivadas")
                 self.assertEqual(self.pagina.locator(".article").evaluate("(a) => a.scrollTop"), 0)
                 self.pagina.go_back()
@@ -292,8 +292,8 @@ class Interface(unittest.TestCase):
 
     def test_endereco_estranho_abre_o_laboratorio(self):
         for caminho in ("#/<img src=x onerror=alert(1)>", "#/constructor/x", "#/../../x", "#/laboratorio/__proto__"):
-            self.abrir(caminho, ".simulation")
-            self.assertTrue(self.pagina.locator(".caption h2").inner_text())
+            self.abrir(caminho, ".lab")
+            self.assertTrue(self.pagina.locator(".side-right h1").inner_text())
         self.abrir("#/estudar/matematica/nao-existe", ".chooser")
 
     def test_progresso_estragado_nao_impede_a_abertura(self):
@@ -318,7 +318,66 @@ class Interface(unittest.TestCase):
             self.pagina.wait_for_timeout(40)
         self.pagina.wait_for_selector(".chooser")
         self.assertEqual(self.pagina.locator("#tela > .view").count(), 1)
-        self.assertEqual(self.pagina.locator("canvas#palco").count(), 1)
+        self.assertEqual(self.pagina.locator("canvas#palco").count(), 0)
+        self.ir("#/laboratorio")
+        self.pagina.wait_for_selector("canvas#palco")
+
+    def cor(self, nome):
+        return self.pagina.evaluate("(nome) => getComputedStyle(document.documentElement).getPropertyValue(nome).trim()", nome)
+
+    def test_tema_e_paleta_mudam_as_figuras_e_ficam_guardados(self):
+        self.abrir("#/estudar/matematica/afim-quadratica", ".part .figure")
+        foto = lambda: self.pagina.locator(".part canvas").first.screenshot()
+        claro = foto()
+        self.pagina.get_by_role("button", name="Trocar entre tema claro e escuro").click()
+        self.assertEqual(self.cor("--surface"), "#271e1a")
+        self.pagina.wait_for_timeout(200)
+        escuro = foto()
+        self.assertNotEqual(claro, escuro)
+        self.pagina.get_by_role("button", name="Paleta de cores").click()
+        self.pagina.get_by_role("button", name="Sonda").click()
+        self.pagina.keyboard.press("Escape")
+        expect(self.pagina.locator(".menu")).to_be_hidden()
+        self.assertTrue(self.pagina.url.endswith("afim-quadratica"), "Esc fecha só o menu")
+        self.pagina.wait_for_timeout(200)
+        self.assertNotEqual(escuro, foto())
+        self.pagina.reload()
+        self.pagina.wait_for_selector("#abertura", state="detached")
+        self.assertEqual(self.pagina.evaluate("({ ...document.documentElement.dataset })"), {"theme": "dark", "palette": "sonda"})
+        self.assertEqual(self.cor("--accent"), "#f0679a")
+
+    def test_sem_escolha_segue_o_tema_do_sistema(self):
+        self.pagina.emulate_media(color_scheme="dark")
+        self.abrir("#/estudar", ".chooser")
+        self.assertEqual(self.cor("--surface"), "#271e1a")
+        self.pagina.emulate_media(color_scheme="light")
+        self.pagina.wait_for_timeout(100)
+        self.assertEqual(self.cor("--surface"), "#f1ebe1")
+
+    def test_aparencia_estragada_volta_ao_padrao(self):
+        self.pagina.add_init_script("if (location.protocol === 'http:') { localStorage.setItem('eixo.tema', '{'); localStorage.setItem('eixo.paleta', '\"<b>\"'); }")
+        self.abrir("#/estudar", ".chooser")
+        self.assertEqual(self.pagina.evaluate("({ ...document.documentElement.dataset })"), {"theme": "light"})
+        self.pagina.add_init_script("if (location.protocol === 'http:') localStorage.setItem('eixo.paleta', '\"inexistente\"')")
+        self.abrir("#/estudar", ".chooser")
+        self.assertEqual(self.pagina.evaluate("({ ...document.documentElement.dataset })"), {"theme": "light"})
+
+    def test_paineis_do_laboratorio_em_janela_pequena(self):
+        self.pagina.set_viewport_size({"width": 900, "height": 640})
+        self.abrir("#/laboratorio", ".lab")
+        esquerda, direita = self.pagina.locator(".side-left"), self.pagina.locator(".side-right")
+        expect(esquerda).to_be_hidden()
+        self.pagina.get_by_role("button", name="Mostrar ou esconder as simulações").click()
+        expect(esquerda).to_be_visible()
+        esquerda.get_by_role("button", name="Toro").click()
+        expect(esquerda).to_be_hidden()
+        self.pagina.get_by_role("button", name="Mostrar ou esconder os ajustes").click()
+        expect(direita.locator("h1")).to_have_text("Toro")
+        self.pagina.keyboard.press("Escape")
+        expect(direita).to_be_hidden()
+        self.pagina.get_by_role("button", name="Mostrar ou esconder os ajustes").click()
+        self.pagina.locator("#palco").click(position={"x": 60, "y": 60})
+        expect(direita).to_be_hidden()
 
 
 if __name__ == "__main__":

@@ -19,6 +19,7 @@ func TestLoad(t *testing.T) {
 		"/js/main.js":                "text/javascript; charset=utf-8",
 		"/css/estilo.css":            "text/css; charset=utf-8",
 		"/img/logo.svg":              "image/svg+xml",
+		"/img/icone.svg":             "image/svg+xml",
 		"/js/content/lab.js":         "text/javascript; charset=utf-8",
 		"/vendor/katex/katex.min.js": "text/javascript; charset=utf-8",
 		"/fonts/inter.woff2":         "font/woff2",

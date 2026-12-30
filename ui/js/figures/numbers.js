@@ -1,6 +1,6 @@
 import { decimal } from "../core/format.js";
 import { choose, gcd } from "../engine/expr.js";
-import { BLUE, EMBER, FAINT, GOLD, INK, PANEL, PINK, SOFT } from "../engine/pen.js";
+import { BLUE, EMBER, FAINT, GOLD, GREEN, INK, OVER, PANEL, PINK, SOFT } from "../engine/colors.js";
 import { range, stepper } from "./steps.js";
 
 export function fracao(first = "3/4", second = "") {
@@ -48,7 +48,6 @@ export function crivo(limit = "100") {
   const killer = Array(total + 1).fill(0);
   for (let n = 2; n <= total; n++) if (!killer[n]) { primes.push(n); for (let m = n * n; m <= total; m += n) killer[m] ||= n; }
   const active = primes.filter((p) => p * p <= total);
-  const colors = [BLUE, EMBER, PINK, GOLD, "#6FBF73", SOFT];
   const state = { t: active.length + 1 };
   return {
     state, ratio: 2, play: stepper(state, "t", active.length + 1, 1.6), controls: [],
@@ -59,6 +58,7 @@ export function crivo(limit = "100") {
       const [x0, y0] = [(pen.w - size * columns) / 2, (pen.h - size * rows) / 2];
       const stage = Math.floor(state.t);
       const inside = state.t - stage;
+      const colors = [BLUE, EMBER, PINK, GOLD, GREEN, SOFT];
       for (let n = 1; n <= total; n++) {
         const [x, y] = [x0 + ((n - 1) % columns) * size, y0 + Math.floor((n - 1) / columns) * size];
         const by = active.indexOf(killer[n]);
@@ -102,8 +102,8 @@ export function euclides(first = "48", second = "18") {
       list.forEach(([x, y, side], i) => {
         if (i && side !== list[i - 1][2]) tone++;
         if (i > state.t) return;
-        pen.rect(x0 + x * unit + 1, y0 + y * unit + 1, side * unit - 2, side * unit - 2, colors[tone % 4], 0.75);
-        if (side * unit > 24) pen.text(String(side), x0 + (x + side / 2) * unit, y0 + (y + side / 2) * unit + 6, { align: "center", weight: 650, size: Math.min(24, side * unit * 0.4) });
+        pen.rect(x0 + x * unit + 1, y0 + y * unit + 1, side * unit - 2, side * unit - 2, colors[tone % 4]);
+        if (side * unit > 24) pen.text(String(side), x0 + (x + side / 2) * unit, y0 + (y + side / 2) * unit + 6, { align: "center", weight: 650, size: Math.min(24, side * unit * 0.4), color: OVER });
       });
     },
     caption() {
@@ -128,7 +128,7 @@ export function pascal(rows = "8") {
         const mark = n === state.n && k === Math.min(state.k, state.n);
         const parent = n === state.n - 1 && (k === state.k || k === state.k - 1) && state.k <= state.n;
         if (mark || parent) pen.dot(x, y - 5, Math.min(22, tall * 0.48), { fill: mark ? GOLD : BLUE });
-        pen.text(String(choose(n, k)), x, y, { align: "center", weight: mark || parent ? 700 : 400, size: 16, color: mark ? PANEL : INK });
+        pen.text(String(choose(n, k)), x, y, { align: "center", weight: mark || parent ? 700 : 400, size: 16, color: mark || parent ? OVER : INK });
       }
     },
     caption: () => { const k = Math.min(state.k, state.n); return `C(${state.n}, ${k}) = ${choose(state.n, k)}. Cada número é a soma dos dois acima. A linha ${state.n} soma 2${[..."⁰¹²³⁴⁵⁶⁷⁸⁹"][state.n] ?? ""} = ${2 ** state.n}.`; },
@@ -150,7 +150,7 @@ export function bases(start = "45", bits = "8") {
         const shown = i < state.t;
         const x = left + i * wide;
         pen.rect(x + 3, pen.h * 0.28, wide - 6, pen.h * 0.36, shown && on ? BLUE : FAINT, shown && on ? 1 : 0.35);
-        if (shown) pen.text(on ? "1" : "0", x + wide / 2, pen.h * 0.51, { align: "center", size: 28, weight: 650, face: "Inter" });
+        if (shown) pen.text(on ? "1" : "0", x + wide / 2, pen.h * 0.51, { align: "center", size: 28, weight: 650, face: "Inter", color: on ? OVER : INK });
         pen.text(String(weight), x + wide / 2, pen.h * 0.2, { align: "center", color: SOFT, size: 14 });
         if (shown && on) sum += weight;
       }

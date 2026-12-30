@@ -1,13 +1,6 @@
-export const INK = "#FFFFFF";
-export const SOFT = "#BDB8C0";
-export const FAINT = "#5C5761";
-export const PANEL = "#1B191E";
-export const BLUE = "#2FA9C4";
-export const EMBER = "#E07B39";
-export const PINK = "#D8488A";
-export const GOLD = "#FFC93C";
-export const GREEN = "#6FBF73";
-export const SERIES = [BLUE, EMBER, PINK, GOLD, GREEN];
+import { INK } from "./colors.js";
+
+const FACE = "Inter";
 
 export class Pen {
   constructor(canvas) {
@@ -27,7 +20,7 @@ export class Pen {
     this.context.clearRect(0, 0, w, height);
   }
 
-  measure(value, { size = 15, weight = 400, face = "Public Sans" } = {}) {
+  measure(value, { size = 15, weight = 400, face = FACE } = {}) {
     this.context.font = `${weight} ${size}px "${face}", "Segoe UI", sans-serif`;
     return this.context.measureText(value).width;
   }
@@ -40,7 +33,7 @@ export class Pen {
     this.under = false;
   }
 
-  text(value, x, y, { size = 15, color = INK, align = "left", weight = 400, base = "alphabetic", face = "Public Sans", halo, fit = false } = {}) {
+  text(value, x, y, { size = 15, color = INK, align = "left", weight = 400, base = "alphabetic", face = FACE, halo, fit = false } = {}) {
     const c = this.context;
     c.font = `${weight} ${size}px "${face}", "Segoe UI", sans-serif`;
     if (fit) {

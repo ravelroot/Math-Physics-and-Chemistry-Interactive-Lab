@@ -1,5 +1,5 @@
 import { decimal } from "../core/format.js";
-import { BLUE, EMBER, GOLD, INK } from "../engine/pen.js";
+import { BLUE, EMBER, GOLD, INK } from "../engine/colors.js";
 import { ball, floor, frame, slider } from "./shared.js";
 
 export function tecido() {

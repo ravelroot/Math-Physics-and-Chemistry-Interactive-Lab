@@ -1,6 +1,6 @@
 import { button, h, icon } from "../core/dom.js";
 import { decimal, raise } from "../core/format.js";
-import { BLUE, EMBER, FAINT, GOLD, GREEN, INK, PINK, SOFT } from "../engine/pen.js";
+import { BLUE, EMBER, FAINT, GOLD, GREEN, INK, OVER, PINK, SOFT } from "../engine/colors.js";
 import { ELEMENTS, countAtoms, elementOf, molarMass, pretty } from "../science/elements.js";
 import { choice, range } from "./steps.js";
 
@@ -17,7 +17,7 @@ export function periodica() {
     return node;
   });
   const filter = h("select", { onChange: () => cells.forEach((node, i) => node.classList.toggle("dim", filter.value !== "" && ELEMENTS[i].family !== filter.value)) }, h("option", { value: "" }, "Todas as famílias"), FAMILIES.map((name) => h("option", { value: name }, name[0].toUpperCase() + name.slice(1))));
-  const play = button("", () => (timer ? stop() : run()), "quiet player-toggle");
+  const play = button("", () => (timer ? stop() : run()), "player-toggle");
   const dress = () => play.replaceChildren(icon(timer ? "pause" : "play"), timer ? "Pausar" : "Percorrer os elementos");
 
   function pick(i) {
@@ -109,7 +109,7 @@ export function molar(start = "H2SO4") {
   const note = h("span", { class: "field-note" });
   const examples = ["H2O", "C6H12O6", "CaCO3", "Ca(OH)2", "C2H5OH", "(NH4)2SO4", "NaCl"];
   let timer = 0;
-  const play = button("", () => (timer ? stop() : run()), "quiet player-toggle");
+  const play = button("", () => (timer ? stop() : run()), "player-toggle");
   const dress = () => play.replaceChildren(icon(timer ? "pause" : "play"), timer ? "Pausar" : "Mostrar exemplos");
   function run() { let at = 0; timer = window.setInterval(() => { if (!out.isConnected) { stop(); return; } input.value = examples[at++ % examples.length]; refresh(); }, 1800); dress(); }
   function stop() { window.clearInterval(timer); timer = 0; dress(); }
@@ -161,7 +161,7 @@ export function camadas(start = "11", mode = "bohr") {
       const step = (pen.h * 0.44) / (layers.length + 0.6);
       const [x, y] = [pen.w / 2, pen.h / 2];
       pen.dot(x, y, Math.min(24, step * 0.9), { fill: EMBER });
-      pen.text(symbol, x, y + 6, { align: "center", weight: 700, size: 17 });
+      pen.text(symbol, x, y + 6, { align: "center", weight: 700, size: 17, color: OVER });
       layers.forEach((amount, i) => {
         const r = step * (i + 1.5);
         pen.dot(x, y, r, { fill: null, stroke: FAINT, width: 1.5 });

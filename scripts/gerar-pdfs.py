@@ -106,12 +106,12 @@ def diagrama(estrutura, colunas, ligacoes):
             margem = max(margem, volta - fim + 10)
             fios.append(f"M{xa + largura} {yo}H{xa + largura + 14 + 7 * saida[origem]}V{volta}H{xb - 12}V{yi}H{xb}")
     for nome, (x, y, altura) in posicao.items():
-        caixas.append(f'<rect x="{x}" y="{y}" width="{largura}" height="{altura}" fill="#fff" stroke="#BDB8C0"/><rect x="{x}" y="{y}" width="{largura}" height="{topo - 5}"/><text x="{x + 8}" y="{y + 14}" font-size="10.5" font-weight="600" fill="#fff">{nome}</text>')
+        caixas.append(f'<rect x="{x}" y="{y}" width="{largura}" height="{altura}" fill="#FAF6EF" stroke="#CDBFAA"/><rect x="{x}" y="{y}" width="{largura}" height="{topo - 5}" fill="#5D1C16"/><text x="{x + 8}" y="{y + 14}" font-size="10.5" font-weight="600" fill="#fff">{nome}</text>')
         for i, (campo, tipo, resto, principal) in enumerate(estrutura[nome]):
             base = y + topo + 7 + i * linha
             selo = " ".join(["PK"] * principal + ["FK"] * ("REFERENCES" in resto))
-            caixas.append(f'<text x="{x + 8}" y="{base}" font-size="9.6">{campo}</text><text x="{x + 112}" y="{base}" font-size="8.4" fill="#4A464E">{tipo}</text><text x="{x + largura - 7}" y="{base}" font-size="8.4" text-anchor="end" fill="#4A464E">{selo}</text>')
-    tracos = "".join(f'<path d="{fio}" fill="none" stroke="#E0702F" stroke-width="1.3"/>' for fio in fios)
+            caixas.append(f'<text x="{x + 8}" y="{base}" font-size="9.6">{campo}</text><text x="{x + 112}" y="{base}" font-size="8.4" fill="#5C4034">{tipo}</text><text x="{x + largura - 7}" y="{base}" font-size="8.4" text-anchor="end" fill="#5C4034">{selo}</text>')
+    tracos = "".join(f'<path d="{fio}" fill="none" stroke="#7A6E46" stroke-width="1.3"/>' for fio in fios)
     return f'<svg viewBox="-4 -4 {passo * (len(colunas) - 1) + largura + 8} {fim + margem}" xmlns="http://www.w3.org/2000/svg">{tracos}{"".join(caixas)}</svg>'
 
 

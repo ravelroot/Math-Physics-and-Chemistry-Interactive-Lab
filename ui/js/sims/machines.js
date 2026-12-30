@@ -1,5 +1,5 @@
 import { decimal } from "../core/format.js";
-import { BLUE, EMBER, GOLD, INK, SOFT } from "../engine/pen.js";
+import { BLUE, EMBER, GOLD, GRAY, GREEN, INK, SOFT } from "../engine/colors.js";
 import { arrow, ball, floor, line, rod, segments, slider } from "./shared.js";
 
 const box = ([x, y, z], [w, d, h], color, alpha = 1) => {
@@ -72,7 +72,7 @@ export function motor() {
         const pin = [x, state.crank * Math.sin(angle), -1.1 + state.crank * Math.cos(angle)];
         const top = pin[2] + Math.sqrt(state.rod ** 2 - pin[1] ** 2);
         const stage = Math.floor((((turn / Math.PI + order[i]) % 4) + 4) % 4);
-        const glow = ["#2FA9C4", "#6FBF73", "#E07B39", "#8D8791"][stage];
+        const glow = [BLUE, GREEN, EMBER, GRAY][stage];
         parts.push(rod([x - 0.28, pin[1], pin[2]], [x + 0.28, pin[1], pin[2]], 0.09, INK), rod([x - 0.22, 0, -1.1], [x - 0.22, pin[1], pin[2]], 0.08, SOFT), rod([x + 0.22, 0, -1.1], [x + 0.22, pin[1], pin[2]], 0.08, SOFT), rod(pin, [x, 0, top], 0.07, EMBER), rod([x, 0, top - 0.12], [x, 0, top + 0.26], 0.4, GOLD));
         const roof = 1.45;
         if (roof - top - 0.26 > 0.03) parts.push(rod([x, 0, top + 0.27], [x, 0, roof], 0.4, glow, stage === 2 ? 0.95 : 0.4));

@@ -1,5 +1,5 @@
 import { decimal } from "../core/format.js";
-import { BLUE, EMBER, FAINT, GOLD, INK, PANEL, PINK, SOFT } from "../engine/pen.js";
+import { BLUE, EMBER, FAINT, GOLD, INK, PANEL, PINK, SOFT, channels } from "../engine/colors.js";
 import { choice, range } from "./steps.js";
 
 export function circuito(first = "serie") {
@@ -105,12 +105,13 @@ export function ondas(first = "2") {
       const spots = Array.from({ length: state.n }, (_, i) => (i - (state.n - 1) / 2) * state.gap);
       const unit = 14 / columns;
       const k = (2 * Math.PI) / state.wave;
+      const [crest, trough] = [channels(EMBER), channels(BLUE)];
       pen.raster(columns, rows, 0, 0, pen.w, pen.h, (i, j, data, at) => {
         const [x, y] = [(i - columns / 2) * unit, (rows * 0.88 - j) * unit];
         let sum = 0;
         for (const spot of spots) { const d = Math.hypot(x - spot, y); sum += Math.sin(k * d - state.t * 5) / Math.sqrt(0.6 + d * 0.5); }
         const v = Math.max(-1, Math.min(1, sum / Math.sqrt(state.n)));
-        data.set(v > 0 ? [47 + 208 * v * v, 169 + 40 * v, 196, 235 * Math.abs(v) ** 0.7] : [30, 40, 90 - 60 * v, 200 * Math.abs(v) ** 0.7], at);
+        data.set([...(v > 0 ? crest : trough), 240 * Math.abs(v) ** 0.8], at);
       });
       for (const spot of spots) pen.dot(pen.w / 2 + (spot / 14) * pen.w, pen.h * 0.88, 7, { fill: GOLD, stroke: PANEL });
     },
@@ -136,7 +137,7 @@ export function cores(first = "luz") {
       const [columns, rows] = [Math.round(pen.w / 2), Math.round(pen.h / 2)];
       const [size, reach] = [rows * 0.29, rows * (0.17 + 0.05 * Math.sin(state.t * 0.9))];
       const spots = [0, 1, 2].map((i) => [columns / 2 + reach * Math.sin((i * 2 * Math.PI) / 3), rows / 2 - reach * Math.cos((i * 2 * Math.PI) / 3)]);
-      if (state.kind === "tinta") pen.rect(pen.w * 0.2, 0, pen.w * 0.6, pen.h, INK, 1);
+      pen.rect(0, 0, pen.w, pen.h, state.kind === "tinta" ? "#FFFFFF" : "#000000");
       pen.raster(columns, rows, 0, 0, pen.w, pen.h, (i, j, data, at) => {
         const inside = spots.map(([x, y]) => Math.hypot(i - x, j - y) < size);
         if (inside.includes(true)) data.set([...mix(inside).map((level) => 255 * level), 255], at);

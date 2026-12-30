@@ -1,11 +1,8 @@
 import { cross, dot, normalize, sub } from "../core/math.js";
 import { Labels } from "./labels.js";
-import { PANEL } from "./pen.js";
+import { PANEL, RAMP, channels } from "./colors.js";
 
 const LIGHT = normalize([0.45, -0.35, 0.82]);
-const RAMP = [[47, 169, 196], [216, 72, 138], [255, 201, 60]];
-
-export const channels = (hex) => [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16));
 
 function rampColor(part) {
   const at = Math.min(0.9999, Math.max(0, part)) * 2;

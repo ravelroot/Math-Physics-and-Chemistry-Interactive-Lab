@@ -1,6 +1,6 @@
 import { decimal } from "../core/format.js";
 import { heatColor } from "../engine/plane.js";
-import { BLUE, EMBER, GOLD, GREEN, INK, SOFT } from "../engine/pen.js";
+import { BLUE, EMBER, GOLD, GREEN, INK, SOFT } from "../engine/colors.js";
 import { choice, range, stepper } from "./steps.js";
 
 export function mandelbrot() {

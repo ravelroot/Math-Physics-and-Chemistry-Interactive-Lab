@@ -1,11 +1,13 @@
 <h1>Situação atual e proposta</h1>
 <p class="abertura">A versão {{versao}} do Eixo não precisa de banco de dados. Este documento registra o que ela guarda e propõe a arquitetura para quando o projeto crescer: vários alunos, turmas, conteúdo editado por outras pessoas e progresso em mais de um aparelho.</p>
 <h2>O que existe hoje</h2>
-<p>As aulas são arquivos de texto em <code>ui/js/content</code>. O programa carrega um índice pequeno na abertura e busca cada aula quando alguém a abre. No armazenamento local do navegador ou do WebView2 ficam três chaves:</p>
-<table><thead><tr><th>Chave</th><th>Conteúdo</th></tr></thead><tbody>
+<p>As aulas são arquivos de texto em <code>ui/js/content</code>. O programa carrega um índice pequeno na abertura e busca cada aula quando alguém a abre. No armazenamento local do navegador ou do WebView2 ficam cinco chaves:</p>
+<table class="caminhos"><thead><tr><th>Chave</th><th>Conteúdo</th></tr></thead><tbody>
 <tr><td><code>eixo.estudados</code></td><td>Lista dos tópicos marcados como estudados</td></tr>
 <tr><td><code>eixo.respostas</code></td><td>Exercícios marcados como certos ou errados</td></tr>
 <tr><td><code>eixo.lugar</code></td><td>Última matéria, nível e módulo abertos</td></tr>
+<tr><td><code>eixo.tema</code></td><td>Tema escolhido, claro ou escuro. Só existe depois da primeira troca; antes vale o tema do sistema</td></tr>
+<tr><td><code>eixo.paleta</code></td><td>Paleta de cores escolhida</td></tr>
 </tbody></table>
 <h2>Quando adotar o banco</h2>
 <table><thead><tr><th>Necessidade</th><th>Arquivos e armazenamento local</th><th>Banco</th></tr></thead><tbody>
@@ -85,7 +87,7 @@
 <p>Tópicos guardados para rever, com anotação.</p>
 <dl data-tabela="bookmarks"><dt>profile_id</dt><dd>Perfil</dd><dt>topic_id</dt><dd>Tópico</dd><dt>note</dt><dd>Anotação pessoal, até 2.000 letras</dd><dt>created_at</dt><dd>Quando foi guardado</dd></dl>
 <h2>settings</h2>
-<dl data-tabela="settings"><dt>profile_id</dt><dd>Perfil</dd><dt>key</dt><dd>Nome do ajuste, como <code>velocidade</code></dd><dt>value</dt><dd>Valor em JSON válido</dd></dl>
+<dl data-tabela="settings"><dt>profile_id</dt><dd>Perfil</dd><dt>key</dt><dd>Nome do ajuste, como <code>tema</code> ou <code>paleta</code></dd><dt>value</dt><dd>Valor em JSON válido</dd></dl>
 <h2>schema_migrations</h2>
 <dl data-tabela="schema_migrations"><dt>version</dt><dd>Número da migração</dd><dt>applied_at</dt><dd>Quando foi aplicada</dd></dl>
 

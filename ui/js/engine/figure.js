@@ -19,7 +19,7 @@ export function createField(control, state, changed) {
     const buttons = control.options.map(([value, text]) => h("button", { type: "button", onClick: () => { state[control.key] = value; changed(control); } }, text));
     return { node: h("div", { class: "control wide" }, h("span", { class: "control-head" }, control.label), h("div", { class: "segments", role: "group", "aria-label": control.label }, buttons)), sync: () => buttons.forEach((node, i) => node.setAttribute("aria-pressed", String(control.options[i][0] === state[control.key]))) };
   }
-  if (control.kind === "button") return { node: h("button", { class: "btn quiet", type: "button", onClick: () => { control.run(state); changed(control); } }, control.label), sync: () => {} };
+  if (control.kind === "button") return { node: h("button", { class: "btn", type: "button", onClick: () => { control.run(state); changed(control); } }, control.label), sync: () => {} };
   const value = h("output");
   const input = h("input", { type: "range", min: control.min, max: control.max, step: control.step, "aria-label": control.label, onInput: () => { state[control.key] = Number(input.value); changed(control); } });
   return { node: h("label", { class: "control" }, h("span", { class: "control-head" }, control.label, value), input), sync: () => {
@@ -59,8 +59,8 @@ export function createFigure(model, label) {
   const words = h("p", { class: "figure-words", "aria-live": "off" });
   const cover = h("button", { class: "figure-play", type: "button", "aria-label": `Reproduzir a animação: ${label}`, onClick: () => toggle(true) }, icon("play"));
   const toggleButton = h("button", { class: "btn player-toggle", type: "button", onClick: () => toggle() });
-  const track = h("input", { type: "range", min: 0, max: 1000, step: 1, value: 0, "aria-label": "Linha do tempo da animação", onInput: () => { stop(); play.set(Number(track.value) / 1000); paint(true); } });
-  const speedButton = h("button", { class: "btn quiet player-speed", type: "button", "aria-label": "Velocidade", onClick: () => { speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]; dressSpeed(); } });
+  const track = h("input", { type: "range", min: 0, max: 1000, step: 1, value: 0, "aria-label": "Linha do tempo da animação", onInput: () => { begin(); stop(); play.set(Number(track.value) / 1000); paint(true); } });
+  const speedButton = h("button", { class: "btn player-speed", type: "button", "aria-label": "Velocidade", onClick: () => { speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]; dressSpeed(); } });
   const seekable = Boolean(play?.set);
   let speed = 1;
   let playing = false;
@@ -70,7 +70,8 @@ export function createFigure(model, label) {
   let spoken = "";
   let longest = 0;
 
-  const fields = controls.map((control) => createField(control, state, () => { if (seekable && (!play.key || play.key === control.key)) stop(); paint(true); }));
+  const fields = controls.map((control) => createField(control, state, () => { begin(); if (seekable && (!play.key || play.key === control.key)) stop(); paint(true); }));
+  const begin = () => figure.classList.add("started");
   const dressSpeed = () => { speedButton.textContent = `${decimal(speed, 1)}×`; };
 
   function tell(sync) {
@@ -139,7 +140,7 @@ export function createFigure(model, label) {
   function toggle(on = !playing) {
     if (on && seekable && !play.loop && play.get() >= 0.999) play.set(0);
     playing = on;
-    figure.classList.add("started");
+    begin();
     dress();
     last = performance.now();
     schedule();
@@ -158,6 +159,8 @@ export function createFigure(model, label) {
     if (visible) paint(true);
   }).observe(canvas);
 
+  canvas.addEventListener("aparencia", () => { if (visible) paint(true); });
+
   let held = null;
   const place = (event) => { const box = canvas.getBoundingClientRect(); return [event.clientX - box.left, event.clientY - box.top]; };
   if (drag || camera) {
@@ -165,7 +168,7 @@ export function createFigure(model, label) {
     canvas.addEventListener("pointerdown", (event) => {
       canvas.setPointerCapture(event.pointerId);
       held = place(event);
-      figure.classList.add("started");
+      begin();
       if (drag) {
         if (seekable && stops) stop();
         drag(...held, true);
@@ -189,7 +192,7 @@ export function createFigure(model, label) {
   }
 
   const bar = play && h("div", { class: "player" }, toggleButton, seekable ? track : h("span", { class: "player-note" }, camera ? "Arraste a figura para girar" : "Animação contínua"), speedButton);
-  const figure = h("figure", { class: "figure" },
+  const figure = h("figure", { class: "card figure" },
     h("div", { class: "figure-stage" }, canvas, play && cover), bar,
     (fields.length > 0 || model.extra) && h("div", { class: "figure-controls" }, fields.map((field) => field.node), model.extra?.(() => paint(true))),
     model.spoken !== false && h("figcaption", null, words));
@@ -206,5 +209,5 @@ export async function buildFigure({ kind, source, args }, label) {
   if (kind === "space") return createFigure(spaceModel(source), label);
   const { special } = await import("../figures/index.js");
   const made = await special(kind, args);
-  return made instanceof Node ? h("div", { class: "figure" }, made) : createFigure(made, label);
+  return made instanceof Node ? h("div", { class: "card figure" }, made) : createFigure(made, label);
 }

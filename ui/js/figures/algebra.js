@@ -1,6 +1,6 @@
 import { decimal } from "../core/format.js";
 import { choose } from "../engine/expr.js";
-import { BLUE, EMBER, FAINT, GOLD, GREEN, INK, PANEL, PINK, SOFT } from "../engine/pen.js";
+import { BLUE, EMBER, FAINT, GOLD, GREEN, INK, OVER, PANEL, PINK, SOFT, channels } from "../engine/colors.js";
 import { choice, range, stepper } from "./steps.js";
 
 export function matriz(first = "1,2;3,4", second = "5,6;7,8") {
@@ -23,8 +23,8 @@ export function matriz(first = "1,2;3,4", second = "5,6;7,8") {
         for (const [edge, way] of [[x, 1], [x + size, -1]]) pen.line([[edge + way * 9, y - 8], [edge, y - 8], [edge, y + tall + 8], [edge + way * 9, y + tall + 8]], { color: SOFT, width: 2 });
         data.forEach((row, r) => row.forEach((item, c) => {
           const tone = paint(r, c);
-          if (tone) pen.rect(x + c * wide + 4, y + r * wide * 0.82 + 2, wide - 8, wide * 0.82 - 4, tone, 0.85);
-          pen.text(item === null ? "·" : decimal(item), x + (c + 0.5) * wide, y + (r + 0.5) * wide * 0.82 + 7, { align: "center", size: Math.min(20, wide * 0.34), weight: 600 });
+          if (tone) pen.rect(x + c * wide + 4, y + r * wide * 0.82 + 2, wide - 8, wide * 0.82 - 4, tone);
+          pen.text(item === null ? "·" : decimal(item), x + (c + 0.5) * wide, y + (r + 0.5) * wide * 0.82 + 7, { align: "center", size: Math.min(20, wide * 0.34), weight: 600, color: tone ? OVER : INK });
         }));
         return x + size;
       };
@@ -55,7 +55,7 @@ export function cayley(kind = "soma", size = "6") {
   }));
   const text = (value) => (swap ? names[value] : String(value));
   const state = { a: 1, b: 2, t: 0 };
-  const tone = (value) => `hsl(${Math.round((value * 360) / (swap ? 6 : n) + 190) % 360} 46% ${value === 0 ? 24 : 42}%)`;
+  const tone = (value) => `hsl(${Math.round((value * 360) / (swap ? 6 : n) + 190) % 360} 44% ${value === 0 ? 24 : 35}%)`;
   return {
     state, ratio: 2, controls: [range("a", "Linha", 0, count - 1, 1, (v) => names[v]), range("b", "Coluna", 0, count - 1, 1, (v) => names[v])],
     play: { seconds: count * count * 0.35, loop: true, get: () => state.t, set: (part) => { state.t = part; const k = Math.min(count * count - 1, Math.floor(part * count * count)); state.a = Math.floor(k / count); state.b = k % count; } },
@@ -70,7 +70,7 @@ export function cayley(kind = "soma", size = "6") {
         const [x, y] = [x0 + (j + 1) * cell, y0 + (i + 1) * cell];
         pen.rect(x + 1, y + 1, cell - 2, cell - 2, tone(value));
         if (i === state.a && j === state.b) pen.frame(x + 2, y + 2, cell - 4, cell - 4, GOLD, 3);
-        pen.text(text(value), x + cell / 2, y + cell * 0.63, { align: "center", weight: 600, size: cell * 0.34 });
+        pen.text(text(value), x + cell / 2, y + cell * 0.63, { align: "center", weight: 600, size: cell * 0.34, color: "#FFFFFF" });
       }));
     },
     caption: () => `${names[state.a]} ${kind === "soma" ? "+" : kind === "produto" ? "×" : "seguido de"} ${names[state.b]} = ${text(table[state.a][state.b])}. Cada elemento aparece uma vez em cada linha e em cada coluna, a marca de um grupo.`,
@@ -191,7 +191,7 @@ export function grafo(first = "largura") {
         const [x, y] = at(name);
         const active = frame.now.includes(name);
         pen.dot(x, y, 21, { fill: active ? EMBER : frame.seen.includes(name) ? BLUE : PANEL, stroke: active ? EMBER : frame.seen.includes(name) ? BLUE : SOFT });
-        pen.text(name, x, y + 6, { align: "center", weight: 700, size: 17 });
+        pen.text(name, x, y + 6, { align: "center", weight: 700, size: 17, color: active || frame.seen.includes(name) ? OVER : INK });
         if (frame.cost) pen.text(frame.cost[name] === Infinity ? "∞" : String(frame.cost[name]), x, y - 29, { align: "center", color: GOLD, weight: 600, halo: PANEL });
       }
     },
@@ -240,9 +240,10 @@ export function neuronios() {
     draw(pen) {
       const side = pen.h - 30;
       const left = pen.w - side - 30;
+      const [cold, warm] = [channels(BLUE), channels(EMBER)];
       pen.raster(72, 72, left, 15, side, side, (i, j, data, at) => {
         const [, out] = run((i / 71) * 2 - 1, 1 - (j / 71) * 2);
-        data.set([224 + (47 - 224) * out, 123 + (169 - 123) * out, 57 + (196 - 57) * out, 90 + 150 * Math.abs(out - 0.5)], at);
+        data.set([...warm.map((value, k) => value + (cold[k] - value) * out), 90 + 150 * Math.abs(out - 0.5)], at);
       });
       for (const [x, y, target] of points) pen.dot(left + ((x + 1) / 2) * side, 15 + ((1 - y) / 2) * side, 4, { fill: target ? BLUE : EMBER, stroke: PANEL, width: 1 });
       const columns = [[0.1, 2], [0.5, state.hidden], [0.9, 1]].map(([part, size]) => Array.from({ length: size }, (_, i) => [30 + (left - 80) * part, (pen.h * (i + 1)) / (size + 1)]));
