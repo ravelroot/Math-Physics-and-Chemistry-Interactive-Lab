@@ -51,8 +51,13 @@ export function createPracticeView(app) {
     const chosen = modulesNow().filter((item) => !state.module || item.id === state.module);
     const only = state.filter !== FILTERS[0][0] && FILTERS.find(([value]) => value === state.filter)[1];
     brief.textContent = [findArea(state.area).short, LEVELS[state.level], state.module && chosen[0]?.title, only].filter(Boolean).join(", ");
-    const lessons = await Promise.all(chosen.map((item) => loadLesson(state.area, item.id)));
-    if (now !== ticket) return;
+    const lessons = await Promise.all(chosen.map((item) => loadLesson(state.area, item.id))).catch((error) => {
+      if (now !== ticket) return;
+      queue = [];
+      report();
+      card.replaceChildren(h("div", { class: "card empty" }, h("p", null, `Os exercícios não abriram. Confira a conexão e tente de novo. Detalhe: ${error.message}`), h("div", { class: "actions" }, button("Tentar de novo", () => window.location.reload(), "main"))));
+    });
+    if (now !== ticket || !lessons) return;
     queue = lessons.flatMap((lesson, i) => lesson.topics.flatMap((topic) => topic.exercises.map((item, k) => ({ item, topic, module: chosen[i], key: `${state.area}/${chosen[i].id}/${topic.id}/${k + 1}` }))))
       .filter(({ key }) => state.filter === "todos" || (state.filter === "novos" ? answerOf(key) === undefined : answerOf(key) === false));
     at = 0;

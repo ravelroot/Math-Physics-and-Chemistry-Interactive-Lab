@@ -1,11 +1,12 @@
 {
   "name": "eixo",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "type": "module",
   "license": "MIT",
   "scripts": {
     "indice": "node scripts/gerar-indice.mjs",
+    "site": "node scripts/montar-site.mjs dist/site",
     "test": "node scripts/gerar-indice.mjs --conferir && node --test tests/*.test.js"
   }
 }

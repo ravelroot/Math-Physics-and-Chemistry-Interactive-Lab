@@ -81,6 +81,7 @@
 <h2>Abertura</h2>
 <figure><img src="/docs/images/abertura.png" alt="Marca no centro da tela e uma linha fina embaixo"><figcaption>A linha mostra o carregamento de verdade: fontes, cena e primeira tela.</figcaption></figure>
 <p>No aplicativo, a janela já abre maximizada. Para a tela cheia sem bordas, aperte <b>F11</b> ou use o botão no canto superior direito.</p>
+<p>Se um arquivo não chegar, ou o navegador for antigo demais, a abertura para e mostra o motivo, com o botão <b>Tentar de novo</b>. Quando ela passa de doze segundos, o mesmo botão aparece embaixo da linha, e o carregamento continua.</p>
 <h2>Tema e paleta</h2>
 <figure><img src="/docs/images/paletas.png" alt="Menu com as quatro paletas aberto sobre uma aula"><figcaption>As quatro paletas, com a segunda escolhida. A lua, ao lado, troca para o tema escuro.</figcaption></figure>
 <p>O Eixo começa no tema do sistema. O botão com a lua ou o sol troca entre claro e escuro, e o botão com os quadrados abre as paletas. O Eixo abre na primeira paleta, e as telas deste manual usam a segunda. A troca vale para toda a tela, inclusive as figuras já abertas, e fica guardada.</p>
@@ -197,6 +198,7 @@
 <tr><td><code>ui/js/sims</code></td><td>Simulações em tempo real do laboratório</td></tr>
 <tr><td><code>ui/js/content</code></td><td>As aulas, em texto, e a lista de cenas do laboratório</td></tr>
 <tr><td><code>ui/js/views</code></td><td>As telas</td></tr>
+<tr><td><code>ui/js/vigia.js</code></td><td>Vigia da abertura: mostra o motivo e o botão de tentar de novo quando o Eixo não consegue abrir</td></tr>
 </tbody></table>
 <h2>Decisões principais</h2>
 <table><thead><tr><th>Decisão</th><th>Motivo</th></tr></thead><tbody>
@@ -207,6 +209,8 @@
 <tr><td>WebGL2 só no laboratório</td><td>Uma cena por vez, em tela inteira, com milhares de triângulos</td></tr>
 <tr><td>Cores num arquivo só</td><td>As telas, as figuras em 2D e as cenas em 3D leem as mesmas cores de <code>temas.css</code>. Uma paleta nova é um bloco nesse arquivo e uma linha na lista de <code>ui/js/core/appearance.js</code></td></tr>
 <tr><td>Sem framework</td><td>Menos dependências para manter e nada para compilar na interface</td></tr>
+<tr><td>Uma pasta por versão no site</td><td>O navegador guarda os arquivos do site por dez minutos. Com uma pasta própria para cada versão, ele nunca junta arquivos de duas versões depois de uma publicação</td></tr>
+<tr><td>Vigia fora dos módulos</td><td>Se um módulo não carrega, nenhum deles roda. O vigia é um arquivo à parte, em JavaScript mais antigo, e por isso consegue avisar</td></tr>
 </tbody></table>
 <h2>Do texto à figura</h2>
 <ol>
@@ -290,14 +294,16 @@
 <li>Em <b>Source</b>, escolha <b>GitHub Actions</b>.</li>
 <li>Envie uma mudança para <code>main</code> ou rode o fluxo <b>Site</b> em <b>Actions</b>.</li>
 </ol>
-<p>O fluxo <code>.github/workflows/pages.yml</code> roda os testes, separa a pasta <code>ui</code> sem os arquivos em Go e publica. Se um teste falhar, o site antigo continua no ar.</p>
+<p>O fluxo <code>.github/workflows/pages.yml</code> roda os testes, monta o site com <code>scripts/montar-site.mjs</code> e publica. Se um teste falhar, o site antigo continua no ar.</p>
+<p>O script copia a interface, sem os arquivos em Go, para uma pasta com o código daquela versão e aponta o <code>index.html</code> para ela. Só o <code>index.html</code> e o vigia da abertura ficam em endereço fixo. Para ver o resultado no computador, rode <code>npm run site</code>, que monta tudo em <code>dist/site</code>.</p>
+<p>Depois de uma publicação, o navegador pode mostrar a página antiga por até dez minutos. Recarregar a página traz a nova.</p>
 
 <h1>Testes</h1>
 <p class="abertura">Toda figura é executada, toda fórmula é desenhada e toda resposta com conta é conferida antes de publicar.</p>
 <table class="caminhos"><thead><tr><th>Comando</th><th>O que confere</th></tr></thead><tbody>
-<tr><td><code>npm test</code></td><td>Cada tópico tem explicação, fórmula, animação e exercício. As fórmulas abrem no KaTeX. As figuras rodam do começo ao fim com todos os ajustes nos limites, sem número quebrado. As respostas batem com a conta. As calculadoras, a tabela periódica, as moléculas, os cristais, as simulações e a busca dão valores conhecidos. O contraste é medido nas oito combinações de tema e paleta</td></tr>
+<tr><td><code>npm test</code></td><td>Cada tópico tem explicação, fórmula, animação e exercício. As fórmulas abrem no KaTeX. As figuras rodam do começo ao fim com todos os ajustes nos limites, sem número quebrado. As respostas batem com a conta. As calculadoras, a tabela periódica, as moléculas, os cristais, as simulações e a busca dão valores conhecidos. O contraste é medido nas oito combinações de tema e paleta. O site é montado e conferido, e a interface só usa o que os navegadores de celular de 2022 já tinham</td></tr>
 <tr><td><code>go test ./...</code></td><td>Arquivos embutidos, tipos, caminhos proibidos, módulos importados, ausência de endereços externos e o formato do pedido de cor da janela</td></tr>
-<tr><td><code>python -m unittest tests/interface_test.py</code></td><td>Abre todos os módulos e todas as simulações no navegador, usa o play, os ajustes, os temas, as paletas, os exercícios, as calculadoras e a busca, mede a abertura e as larguras de tela, repete todos os módulos em tela de celular e falha com qualquer erro no console ou pedido externo</td></tr>
+<tr><td><code>python -m unittest tests/interface_test.py</code></td><td>Abre todos os módulos e todas as simulações no navegador, usa o play, os ajustes, os temas, as paletas, os exercícios, as calculadoras e a busca, mede a abertura e as larguras de tela e repete todos os módulos em tela de celular. Também simula arquivo que falta, versões misturadas, abertura demorada ou em segundo plano, navegador antigo e perda da placa de vídeo, abre o site montado e falha com qualquer erro no console ou pedido externo</td></tr>
 <tr><td><code>python -m unittest tests/banco_test.py</code></td><td>Carrega todo o conteúdo no banco sugerido e confere as regras</td></tr>
 </tbody></table>
 <p>Os testes de interface pedem <code>pip install playwright</code> e <code>playwright install chromium</code>. No GitHub, tudo roda a cada envio, junto com a compilação no Windows e a busca por vulnerabilidades conhecidas.</p>
@@ -306,14 +312,16 @@
 <table><thead><tr><th>Situação</th><th>O que fazer</th></tr></thead><tbody>
 <tr><td>"O Eixo precisa do WebView2"</td><td>Baixe o Evergreen Bootstrapper no site da Microsoft, instale e abra o Eixo de novo</td></tr>
 <tr><td>O laboratório não aparece</td><td>A placa de vídeo está sem WebGL2. O Eixo abre direto em Estudar, que funciona sem ela. Atualize o driver para usar o laboratório</td></tr>
-<tr><td>"O Eixo não abriu"</td><td>Feche e abra de novo. Se continuar, atualize o driver da placa de vídeo ou, no site, o navegador</td></tr>
+<tr><td>"O Eixo não abriu"</td><td>A tela mostra o motivo. Use <b>Tentar de novo</b>. Se continuar, confira a conexão e atualize o navegador ou, no aplicativo, feche, abra de novo e atualize o driver da placa de vídeo</td></tr>
+<tr><td>"O Eixo está demorando para abrir"</td><td>A conexão está lenta ou caiu no meio da abertura. Espere mais um pouco ou use <b>Tentar de novo</b></td></tr>
+<tr><td>"Esta parte do Eixo não abriu" ou "Os exercícios não abriram"</td><td>Acontece no site quando a conexão cai, ou quando o site foi atualizado com a página aberta. Use <b>Tentar de novo</b></td></tr>
 <tr><td>Quero sair da tela cheia ou fechar</td><td>Aperte F11 ou Esc. A barra da janela volta, com o botão de fechar</td></tr>
-<tr><td>"Esta aula não abriu"</td><td>Acontece no site quando a conexão cai. Clique em <b>Tentar de novo</b></td></tr>
+<tr><td>"Esta aula não abriu"</td><td>Acontece no site quando a conexão cai, ou quando o site foi atualizado com a página aberta. Clique em <b>Tentar de novo</b></td></tr>
 <tr><td>As figuras não começam sozinhas</td><td>É assim mesmo: aperte o play. No laboratório, a cena começa parada se o Windows estiver com as animações reduzidas</td></tr>
 <tr><td>O botão de paletas não aparece no celular</td><td>O navegador é antigo e não tem esse tipo de menu, como o do iOS 16. Atualize o sistema ou o navegador para usar as paletas</td></tr>
 <tr><td>As cores não são as que eu quero</td><td>Use a lua ou o sol para trocar o tema e o botão com os quadrados para trocar a paleta</td></tr>
 <tr><td>O progresso sumiu</td><td>Ele fica no aparelho e no navegador em que foi feito. Limpar os dados do navegador também apaga o progresso</td></tr>
-<tr><td>O site não atualizou depois do envio</td><td>Veja o fluxo <b>Site</b> em <b>Actions</b> e confira se <b>Settings</b>, <b>Pages</b>, <b>Source</b> está em <b>GitHub Actions</b></td></tr>
+<tr><td>O site não atualizou depois do envio</td><td>Veja o fluxo <b>Site</b> em <b>Actions</b> e confira se <b>Settings</b>, <b>Pages</b>, <b>Source</b> está em <b>GitHub Actions</b>. Se o fluxo terminou, recarregue a página: o navegador guarda a antiga por até dez minutos</td></tr>
 <tr><td>Outro erro</td><td>Abra uma issue com o conteúdo de <code>%LOCALAPPDATA%\Eixo\eixo.log</code>, sem dados pessoais</td></tr>
 </tbody></table>
 

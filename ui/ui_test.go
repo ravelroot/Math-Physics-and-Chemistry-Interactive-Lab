@@ -17,6 +17,7 @@ func TestLoad(t *testing.T) {
 	for address, want := range map[string]string{
 		"/":                          "text/html; charset=utf-8",
 		"/js/main.js":                "text/javascript; charset=utf-8",
+		"/js/vigia.js":               "text/javascript; charset=utf-8",
 		"/css/estilo.css":            "text/css; charset=utf-8",
 		"/img/logo.svg":              "image/svg+xml",
 		"/img/icone.svg":             "image/svg+xml",

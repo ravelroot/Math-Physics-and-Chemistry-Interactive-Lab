@@ -1,8 +1,7 @@
 const native = window.chrome?.webview;
 const PATIENCE = 700;
 
-export const isApp = Boolean(native);
-export const canFullscreen = isApp || Boolean(document.fullscreenEnabled);
+export const canFullscreen = Boolean(native) || Boolean(document.fullscreenEnabled);
 export const canPop = "popover" in HTMLElement.prototype;
 export const byTouch = () => window.matchMedia("(pointer:coarse)").matches;
 

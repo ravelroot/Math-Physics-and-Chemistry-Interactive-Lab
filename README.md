@@ -6,7 +6,7 @@
 
 <p align="center">
   Laboratório interativo de Matemática, Geometria, Física e Química para Windows e navegador, no computador e no celular, do básico ao avançado. Cada tópico tem uma animação para dar play, uma explicação curta, as fórmulas e um exercício resolvido passo a passo. Uma quinta matéria mostra onde tudo isso é usado: computação, modelos 3D e máquinas industriais.<br>
-  Um único <code>Eixo-1.2.0.exe</code>, sem instalador, sem internet e sem conta.<br>
+  Um único <code>Eixo-1.2.1.exe</code>, sem instalador, sem internet e sem conta.<br>
   Pronto para baixar e usar.
 </p>
 
@@ -16,7 +16,7 @@
 
 ---
 
-> **Baixar e usar:** pegue o [Eixo-1.2.0.exe](https://github.com/ravelroot/Math-Physics-and-Chemistry-Interactive-Lab/raw/main/Eixo-1.2.0.exe) (Windows 10 e 11 de 64 bits) e abra. Não há instalador nem pedido de administrador, e funciona sem internet. Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações** e em **Executar assim mesmo**: o executável não tem assinatura digital paga.
+> **Baixar e usar:** pegue o [Eixo-1.2.1.exe](https://github.com/ravelroot/Math-Physics-and-Chemistry-Interactive-Lab/raw/main/Eixo-1.2.1.exe) (Windows 10 e 11 de 64 bits) e abra. Não há instalador nem pedido de administrador, e funciona sem internet. Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações** e em **Executar assim mesmo**: o executável não tem assinatura digital paga.
 
 > **Usar no navegador ou no celular:** o mesmo conteúdo está em [ravelroot.github.io/Math-Physics-and-Chemistry-Interactive-Lab](https://ravelroot.github.io/Math-Physics-and-Chemistry-Interactive-Lab/). No celular, o site abre com a interface feita para o toque.
 
@@ -24,7 +24,7 @@
 
 > **Banco de dados:** [`Banco-de-Dados-Eixo.pdf`](Banco-de-Dados-Eixo.pdf) mostra o que o Eixo guarda hoje e a arquitetura sugerida para perfis, histórico e turmas: diagramas, todas as tabelas com campos, tipos e chaves, consultas e migração (cópia em [`docs/`](docs/Banco-de-Dados-Eixo.pdf)).
 
-> **Versão 1.2.0 (Atual):** o Eixo ganhou uma versão para celular no navegador, com as três partes em uma barra embaixo, painéis e busca pensados para o toque e as simulações enquadradas na tela, em pé ou deitada. No computador, a interface é a mesma da 1.1: tema claro e escuro, quatro paletas de cores, trilha de estudo em cartões com o seu progresso e um laboratório com painéis, barra de controles e barra de status.
+> **Versão 1.2.1 (Atual):** correções para o site no celular. Cada versão publicada fica em uma pasta própria, a abertura mostra o motivo e o botão de tentar de novo quando um arquivo não chega, e a simulação volta sozinha quando o celular devolve a placa de vídeo. Desde a 1.2.0, o Eixo tem uma versão para celular no navegador, com as três partes em uma barra embaixo, painéis e busca pensados para o toque e as simulações enquadradas na tela, em pé ou deitada. No computador, a interface é a mesma da 1.1: tema claro e escuro, quatro paletas de cores, trilha de estudo em cartões com o seu progresso e um laboratório com painéis, barra de controles e barra de status.
 
 <p align="center">
   <img src="docs/images/laboratorio.png" alt="Laboratório com a lista de simulações, uma superfície ondulada em 3D, os controles e os ajustes">
@@ -127,7 +127,7 @@ A lista com todos os tópicos está no [manual](Manual-Eixo.pdf).
 
 ## No celular
 
-Abra o [site](https://ravelroot.github.io/Math-Physics-and-Chemistry-Interactive-Lab/) no navegador do celular. Não há nada para instalar.
+Abra o [site](https://ravelroot.github.io/Math-Physics-and-Chemistry-Interactive-Lab/) no navegador do celular. Não há nada para instalar. Se a conexão falhar no meio da abertura, o Eixo mostra o motivo e o botão **Tentar de novo**.
 
 <p align="center">
   <img src="docs/images/celular-laboratorio.png" width="24%" alt="Laboratório no celular, com a simulação no centro, os controles e as três partes embaixo">
@@ -229,6 +229,7 @@ flowchart LR
 | `ui/js/sims` | Simulações em tempo real do laboratório |
 | `ui/js/science` | Dados dos elementos, moléculas, cristais e sólidos |
 | `ui/js/core` e `ui/js/views` | Abertura, tema e paleta, armazenamento, progresso, busca e telas |
+| `ui/js/vigia.js` | Vigia da abertura: mostra o motivo e o botão de tentar de novo quando o Eixo não consegue abrir |
 | `ui/css` | `temas.css` guarda as cores de cada paleta, e `estilo.css`, o desenho das telas |
 
 ### Como o conteúdo cresce
@@ -252,7 +253,7 @@ A abertura lê só um índice pequeno, e cada módulo é buscado quando alguém 
 
 ### No seu computador
 
-Baixe o [Eixo-1.2.0.exe](https://github.com/ravelroot/Math-Physics-and-Chemistry-Interactive-Lab/raw/main/Eixo-1.2.0.exe) e abra com dois cliques.
+Baixe o [Eixo-1.2.1.exe](https://github.com/ravelroot/Math-Physics-and-Chemistry-Interactive-Lab/raw/main/Eixo-1.2.1.exe) e abra com dois cliques.
 
 ### Compilar a partir do código
 
@@ -262,7 +263,7 @@ Pré-requisito: **[Go](https://go.dev/dl/) 1.26** ou mais recente. O [Node.js](h
 .\scripts\compilar.ps1
 ```
 
-O script roda os testes e gera `dist\Eixo-1.2.0.exe` com o código SHA-256. Durante o desenvolvimento, dá para ver a interface sem compilar o aplicativo:
+O script roda os testes e gera `dist\Eixo-1.2.1.exe` com o código SHA-256. Durante o desenvolvimento, dá para ver a interface sem compilar o aplicativo:
 
 ```bash
 go run ./cmd/preview
@@ -270,7 +271,9 @@ go run ./cmd/preview
 
 ### Publicar o site
 
-Em **Settings → Pages → Source**, escolha **GitHub Actions**. A cada mudança na pasta `ui`, o fluxo [`pages.yml`](.github/workflows/pages.yml) roda os testes e publica o site.
+Em **Settings → Pages → Source**, escolha **GitHub Actions**. A cada mudança na pasta `ui`, o fluxo [`pages.yml`](.github/workflows/pages.yml) roda os testes, monta o site com [`scripts/montar-site.mjs`](scripts/montar-site.mjs) e publica.
+
+O script guarda os arquivos de cada versão em uma pasta própria, e o `index.html` aponta para ela. Assim, o navegador nunca junta arquivos de duas versões depois de uma publicação. Para ver o site montado no computador, rode `npm run site`.
 
 ## Banco de dados
 
@@ -299,13 +302,13 @@ O documento completo está em [`Banco-de-Dados-Eixo.pdf`](Banco-de-Dados-Eixo.pd
 ## Testes e qualidade
 
 ```bash
-npm test                                                             # 1.056 testes de conteúdo, figuras, laboratório, motor e contraste
+npm test                                                             # 1.059 testes de conteúdo, figuras, laboratório, motor, contraste, navegadores e site
 go test ./...                                                        # arquivos embutidos, política de conteúdo e mensagens da janela
 pip install playwright && playwright install chromium
-python -m unittest tests/interface_test.py tests/banco_test.py       # 31 de interface e 7 do banco sugerido
+python -m unittest tests/interface_test.py tests/banco_test.py       # 40 de interface e 7 do banco sugerido
 ```
 
-A suíte de conteúdo lê todas as aulas, monta cada fórmula no KaTeX, desenha cada figura em vários instantes e nos limites de cada ajuste, e confere as respostas dos exercícios que têm conta automática. A de interface abre os 197 módulos e as 48 simulações num navegador de verdade, repete os módulos em tela de celular, usa o play, os ajustes, os temas, as calculadoras, a busca e os exercícios, e falha se houver erro no console ou qualquer pedido para fora.
+A suíte de conteúdo lê todas as aulas, monta cada fórmula no KaTeX, desenha cada figura em vários instantes e nos limites de cada ajuste, e confere as respostas dos exercícios que têm conta automática. A de interface abre os 197 módulos e as 48 simulações num navegador de verdade, repete os módulos em tela de celular, usa o play, os ajustes, os temas, as calculadoras, a busca e os exercícios, e falha se houver erro no console ou qualquer pedido para fora. Ela também simula arquivo que falta, versões misturadas, abertura em segundo plano, navegador antigo e perda da placa de vídeo, e abre o site montado.
 
 A integração contínua ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) roda tudo no Linux, compila no Windows e procura vulnerabilidades conhecidas com o `govulncheck`.
 
@@ -404,8 +407,8 @@ ui/
   css/ · fonts/ · img/   temas, estilo, fontes e marca
   vendor/katex/          fórmulas matemáticas
 packaging/               ícone, manifesto e dados de versão
-scripts/                 compilação, índice, telas e PDFs
-tests/                   conteúdo, figuras, laboratório, motor, aparência, interface e banco sugerido
+scripts/                 compilação, índice, site, telas e PDFs
+tests/                   conteúdo, figuras, laboratório, motor, aparência, navegadores, site, interface e banco sugerido
 docs/                    imagens, PDFs, a fonte deles e o esquema SQL
 .github/                 integração contínua e publicação do site
 VERSION                  versão do projeto

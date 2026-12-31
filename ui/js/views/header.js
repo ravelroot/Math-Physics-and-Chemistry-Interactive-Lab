@@ -3,6 +3,7 @@ import { h, icon } from "../core/dom.js";
 import { canFullscreen, canPop, toggleFullscreen } from "../core/host.js";
 
 const TABS = [["laboratorio", "Laboratório", "lab"], ["estudar", "Estudar", "study"], ["exercicios", "Exercícios", "practice"]];
+const ICON = new URL("../../img/icone.svg", import.meta.url).href;
 
 function paletteMenu(id) {
   const options = PALETTES.map(({ id: palette, label, colors }) => h("button", { type: "button", class: "swatch", "aria-label": label, onClick: () => { choosePalette(palette); mark(); } },
@@ -14,7 +15,7 @@ function paletteMenu(id) {
 export function header(current, app) {
   const menu = `paletas-${current}`;
   return h("header", { class: "topbar" },
-    h("div", { class: "brand" }, h("img", { src: "img/icone.svg", alt: "", width: 32, height: 32 }), h("p", null, "Eixo")),
+    h("div", { class: "brand" }, h("img", { src: ICON, alt: "", width: 32, height: 32 }), h("p", null, "Eixo")),
     h("nav", { class: "tabs", "aria-label": "Partes do Eixo" }, TABS.map(([id, text, shape]) => h("button", { type: "button", "aria-current": id === current ? "page" : undefined, onClick: () => app.go(id) }, icon(shape), text))),
     h("div", { class: "topbar-end" },
       h("button", { class: "search-open", type: "button", title: "Buscar (/)", onClick: () => app.search() }, icon("search"), h("span", null, "Buscar tópicos"), h("kbd", { "aria-hidden": "true" }, "/")),

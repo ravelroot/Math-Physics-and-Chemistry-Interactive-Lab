@@ -1,9 +1,10 @@
 const SHORTEST = 1700;
 const LONGEST = 120000;
 const FADE = 450;
+const FRAMES = 120;
 
 const wait = (time) => new Promise((done) => setTimeout(done, time));
-const painted = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+const painted = () => Promise.race([new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))), wait(FRAMES)]);
 
 export function createSplash() {
   const node = document.getElementById("abertura");
@@ -11,6 +12,7 @@ export function createSplash() {
   const start = performance.now();
 
   async function show(part) {
+    if (node.hidden) throw new Error("a abertura foi interrompida.");
     line.firstElementChild.style.transform = `scaleX(${part})`;
     line.setAttribute("aria-valuenow", Math.round(part * 100));
     await wait(Math.max(0, start + SHORTEST * part - performance.now()));
@@ -24,9 +26,6 @@ export function createSplash() {
     async close() {
       node.classList.add("saindo");
       await wait(FADE);
-      node.remove();
-    },
-    remove() {
       node.remove();
     },
   };

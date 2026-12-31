@@ -78,7 +78,7 @@ export function fractal(first = "koch") {
         cut(mx - side / 2, my - side / 2, side, n);
       } else {
         let turns = [];
-        for (let i = 0; i < n; i++) turns = [...turns, 1, ...turns.toReversed().map((way) => -way)];
+        for (let i = 0; i < n; i++) turns = [...turns, 1, ...[...turns].reverse().map((way) => -way)];
         const size = (pen.h * 0.62) / 2 ** (n / 2);
         let turn = (-n * Math.PI) / 4;
         const points = [[pen.w * 0.36, my + pen.h * 0.06]];

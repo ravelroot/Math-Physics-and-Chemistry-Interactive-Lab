@@ -55,12 +55,12 @@ const ring = (sides, r, z, turn = 0) => Array.from({ length: sides }, (_, k) => 
 export function prism(sides, r, height, top = r, twist = 0) {
   const vertices = [...ring(sides, r, -height / 2), ...ring(sides, top, height / 2, twist)];
   const base = Array.from({ length: sides }, (_, k) => k);
-  return { vertices, faces: [base.toReversed(), base.map((k) => k + sides), ...base.map((k) => [k, (k + 1) % sides, sides + ((k + 1) % sides), sides + k])] };
+  return { vertices, faces: [[...base].reverse(), base.map((k) => k + sides), ...base.map((k) => [k, (k + 1) % sides, sides + ((k + 1) % sides), sides + k])] };
 }
 
 export function pyramid(sides, r, height) {
   const base = Array.from({ length: sides }, (_, k) => k);
-  return { vertices: [...ring(sides, r, 0), [0, 0, height]], faces: [base.toReversed(), ...base.map((k) => [k, (k + 1) % sides, sides])] };
+  return { vertices: [...ring(sides, r, 0), [0, 0, height]], faces: [[...base].reverse(), ...base.map((k) => [k, (k + 1) % sides, sides])] };
 }
 
 export function box(x, y, z, w, d, height) {

@@ -10,7 +10,7 @@ import (
 	"eixo/internal/shell"
 )
 
-var version = "1.2.0"
+var version = "1.2.1"
 
 const maxLogBytes = 1 << 20
 

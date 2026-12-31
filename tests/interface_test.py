@@ -5,6 +5,7 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 import threading
 import unittest
 from pathlib import Path
@@ -68,6 +69,13 @@ class Interface(unittest.TestCase):
 
     def caixa(self, seletor):
         return self.pagina.locator(seletor).first.bounding_box()
+
+    def aguardar(self, condicao):
+        for _ in range(40):
+            if condicao():
+                return True
+            self.pagina.wait_for_timeout(150)
+        return False
 
     def conferir_celular(self):
         medidas = self.pagina.evaluate(TELA_DE_CELULAR)
@@ -267,6 +275,94 @@ class Interface(unittest.TestCase):
         self.pagina.get_by_role("button", name="Escolher outra aula").click()
         self.pagina.wait_for_selector(".modules .module")
         self.problemas = [erro for erro in self.problemas if "ERR_FAILED" not in erro]
+
+    def test_arquivo_que_falta_mostra_saida_em_vez_de_carregar_sem_fim(self):
+        self.celular()
+        casos = (
+            ("**/js/engine/space.js", lambda rota: rota.abort(), "um arquivo do Eixo não chegou"),
+            ("**/js/core/host.js", lambda rota: rota.fulfill(content_type="text/javascript", body="export const canPop = false;"), "host.js"),
+            ("**/vendor/katex/katex.min.js", lambda rota: rota.abort(), "um arquivo do Eixo não chegou"),
+            ("**/css/estilo.css", lambda rota: rota.fulfill(status=404, body="nada"), "um arquivo do Eixo não chegou"),
+        )
+        for endereco, resposta, detalhe in casos:
+            with self.subTest(endereco):
+                self.pagina.route(endereco, resposta)
+                self.pagina.goto("about:blank")
+                self.pagina.goto(self.endereco, wait_until="commit")
+                expect(self.pagina.locator(".failure h1")).to_have_text("O Eixo não abriu")
+                self.assertIn(detalhe, self.pagina.locator(".failure p").inner_text())
+                expect(self.pagina.locator("#abertura")).to_be_hidden()
+                self.pagina.wait_for_timeout(2500)
+                self.assertEqual(self.pagina.locator("#tela > *").count(), 1, "a abertura para depois do aviso")
+                self.pagina.unroute(endereco)
+                self.pagina.get_by_role("button", name="Tentar de novo").tap()
+                self.pagina.wait_for_selector("#abertura", state="detached")
+                expect(self.pagina.locator(".lab")).to_be_visible()
+        self.problemas = [erro for erro in self.problemas if not re.search("ERR_FAILED|404|does not provide an export", erro)]
+
+    def test_abertura_demorada_oferece_tentar_de_novo(self):
+        presos = []
+        self.pagina.clock.install()
+        self.pagina.route("**/js/engine/space.js", lambda rota: presos.append(rota))
+        self.pagina.goto(self.endereco, wait_until="commit")
+        self.pagina.wait_for_selector("#abertura img")
+        self.assertEqual(self.pagina.locator(".demora").count(), 0)
+        self.pagina.clock.fast_forward(13000)
+        expect(self.pagina.locator(".demora")).to_contain_text("demorando para abrir")
+        expect(self.pagina.locator(".demora").get_by_role("button", name="Tentar de novo")).to_be_visible()
+        presos[0].continue_()
+        self.pagina.wait_for_selector("#abertura", state="detached")
+        expect(self.pagina.locator(".lab")).to_be_visible()
+
+    def test_abre_mesmo_com_a_pagina_em_segundo_plano_ou_sem_resposta_das_fontes(self):
+        for preparo in ("window.requestAnimationFrame = () => 0", "Object.defineProperty(document.fonts, 'ready', { get: () => new Promise(() => {}) })"):
+            with self.subTest(preparo):
+                contexto = self.navegador.new_context(viewport={"width": 1280, "height": 720})
+                self.addCleanup(contexto.close)
+                pagina = self.vigiar(contexto.new_page())
+                pagina.add_init_script(preparo)
+                pagina.goto(self.endereco, wait_until="commit")
+                pagina.wait_for_selector("#abertura", state="detached", timeout=10000)
+                expect(pagina.locator(".side-right h1")).to_have_text("Ondulação que se espalha")
+
+    def test_navegador_antigo_recebe_o_aviso(self):
+        self.pagina.add_init_script("delete HTMLScriptElement.prototype.noModule")
+        self.pagina.goto(self.endereco, wait_until="commit")
+        expect(self.pagina.locator(".failure p")).to_contain_text("não abre módulos")
+        self.pagina.wait_for_timeout(2500)
+        self.assertEqual(self.pagina.locator("#tela > *").count(), 1)
+
+    def test_simulacao_que_nao_carrega_mostra_saida_e_o_voltar_recupera(self):
+        self.pagina.route("**/js/sims/mechanics.js", lambda rota: rota.abort())
+        self.abrir("#/laboratorio", ".lab")
+        self.pagina.locator(".side-left").get_by_role("button", name="Pêndulo duplo").click()
+        expect(self.pagina.locator(".failure h1")).to_have_text("Esta parte do Eixo não abriu")
+        expect(self.pagina.get_by_role("button", name="Tentar de novo")).to_be_visible()
+        self.pagina.go_back()
+        expect(self.pagina.locator(".side-right h1")).to_have_text("Ondulação que se espalha")
+        self.assertEqual(self.pagina.locator("#tela > *").count(), 1)
+        self.assertTrue(self.aguardar(lambda: len(self.pagina.locator("#palco").screenshot()) > 20000), "a cena volta")
+        self.problemas = [erro for erro in self.problemas if "ERR_FAILED" not in erro]
+
+    def test_exercicios_que_nao_carregam_mostram_saida(self):
+        self.pagina.route("**/content/quimica/ph.js", lambda rota: rota.abort())
+        self.abrir("#/exercicios/quimica", ".practice-card")
+        expect(self.pagina.locator(".practice-card")).to_contain_text("Os exercícios não abriram")
+        self.assertIn("Nenhum exercício feito ainda", self.pagina.locator(".progress").inner_text())
+        self.pagina.locator(".choices").first.get_by_role("button", name="Física").click()
+        self.pagina.wait_for_selector(".exercise")
+        self.problemas = [erro for erro in self.problemas if "ERR_FAILED" not in erro]
+
+    def test_cena_volta_quando_o_navegador_devolve_a_placa_de_video(self):
+        self.celular()
+        self.abrir("#/laboratorio/toro", ".lab")
+        foto = lambda: len(self.pagina.locator("#palco").screenshot())
+        cheia = foto()
+        self.assertGreater(cheia, 20000)
+        self.pagina.evaluate("() => { window.perda = document.querySelector('#palco').getContext('webgl2').getExtension('WEBGL_lose_context'); window.perda.loseContext(); }")
+        self.assertTrue(self.aguardar(lambda: foto() < cheia / 2), "a cena some junto com a placa de vídeo")
+        self.pagina.evaluate("() => window.perda.restoreContext()")
+        self.assertTrue(self.aguardar(lambda: foto() > cheia / 2), "a cena volta a ser desenhada")
 
     def test_exercicio_passo_a_passo(self):
         self.abrir("#/exercicios/fisica/newton", ".exercise")
@@ -541,6 +637,44 @@ class Interface(unittest.TestCase):
         folha, barra = self.caixa(".side-right"), self.caixa(".toolbar")
         self.assertGreaterEqual(folha["height"], 200)
         self.assertLessEqual(folha["y"] + folha["height"], barra["y"])
+
+    def test_celular_baixo_troca_de_cena_com_os_ajustes_abertos(self):
+        self.celular(640, 360)
+        self.abrir("#/laboratorio/platao", ".lab")
+        ajustes = self.pagina.get_by_role("button", name="Mostrar ou esconder os ajustes")
+        ajustes.tap()
+        self.assertEqual(self.pagina.locator("#palco").evaluate("(cena) => cena.clientHeight"), 0)
+        self.pagina.get_by_role("button", name="Próxima simulação (→)").tap()
+        expect(self.pagina.locator(".statusbar strong")).to_have_text("Toro")
+        ajustes.tap()
+        self.assertTrue(self.aguardar(lambda: len(self.pagina.locator("#palco").screenshot()) > 20000), "a cena aparece")
+
+    @unittest.skipUnless(shutil.which("node"), "precisa do Node.js para montar o site")
+    def test_site_publicado_abre_com_os_arquivos_da_pasta_da_versao(self):
+        pasta = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, pasta, True)
+        subprocess.run(["node", str(RAIZ / "scripts/montar-site.mjs"), pasta], check=True, capture_output=True)
+        versao = next(item.name for item in Path(pasta).iterdir() if item.is_dir())
+        servidor = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Silencioso, directory=pasta))
+        threading.Thread(target=servidor.serve_forever, daemon=True).start()
+        self.addCleanup(servidor.server_close)
+        self.addCleanup(servidor.shutdown)
+        site = f"http://127.0.0.1:{servidor.server_port}/"
+        self.celular()
+        self.pagina.goto(site + "#/estudar/fisica/ondas")
+        self.pagina.wait_for_selector("#abertura", state="detached")
+        self.pagina.wait_for_selector(".part .figure")
+        self.pagina.locator(".tabs").get_by_role("button", name="Laboratório").tap()
+        self.pagina.wait_for_selector(".lab")
+        self.pagina.get_by_role("button", name="Mostrar ou esconder as simulações").tap()
+        self.pagina.locator(".side-left").get_by_role("button", name="Pêndulo duplo").tap()
+        expect(self.pagina.locator(".statusbar strong")).to_have_text("Pêndulo duplo")
+        self.assertGreater(self.pagina.locator(".brand img").evaluate("(logo) => logo.naturalWidth"), 0)
+        pedidos = [url[len(site):].split("#")[0] for url in self.pedidos if url.startswith(site)]
+        self.assertGreater(len(pedidos), 50)
+        self.assertEqual([pedido for pedido in pedidos if pedido not in ("", "js/vigia.js") and not pedido.startswith(versao + "/")], [])
+        self.assertEqual([url for url in self.pedidos if not url.startswith((site, "data:"))], [])
+        self.pedidos = []
 
 
 if __name__ == "__main__":

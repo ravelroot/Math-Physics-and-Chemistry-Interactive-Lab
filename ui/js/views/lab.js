@@ -107,8 +107,9 @@ export function createLabView(app, stage) {
 
   function framed() {
     const { distance } = model.view;
-    if (!upright.matches && !low.matches) return distance;
-    return clamp(camera.fit(measure(model), stage.canvas.clientWidth, stage.canvas.clientHeight), distance * (model.play?.set ? NARROW : 1), distance * FARTHEST);
+    const { clientWidth: width, clientHeight: height } = stage.canvas;
+    if ((!upright.matches && !low.matches) || !width || !height) return distance;
+    return clamp(camera.fit(measure(model), width, height), distance * (model.play?.set ? NARROW : 1), distance * FARTHEST);
   }
 
   function step(way) {

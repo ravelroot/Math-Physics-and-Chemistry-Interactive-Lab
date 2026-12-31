@@ -138,9 +138,7 @@ function faceMesh({ vertices, faces }) {
 
 const HEAT = new Float32Array(RAMP.flat().map((value) => value / 255));
 
-export function createStage(canvas) {
-  const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" });
-  if (!gl) return null;
+function prepare(gl) {
   const programs = Object.fromEntries(Object.entries(SOURCES).map(([name, source]) => [name, program(gl, source)]));
   const shapes = { ball: sphere(28, 18), rod: cylinder(18), line: new Float32Array([0, -1, 1, -1, 1, 1, 0, -1, 1, 1, 0, 1]) };
   const layouts = { ball: { base: 3, parts: [4, 4] }, rod: { base: 3, parts: [4, 4, 4] }, line: { base: 2, parts: [3, 3, 4, 1] } };
@@ -174,12 +172,25 @@ export function createStage(canvas) {
   });
   gl.enable(gl.DEPTH_TEST);
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  return { programs, instanced, meshArray, meshBuffer };
+}
+
+export function createStage(canvas) {
+  const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" });
+  if (!gl) return null;
+  let kit = prepare(gl);
   let view = null;
   let size = [1, 1];
   let camera = null;
 
+  canvas.addEventListener("webglcontextlost", (event) => {
+    event.preventDefault();
+    kit = null;
+  });
+  canvas.addEventListener("webglcontextrestored", () => { kit = prepare(gl); });
+
   function use(name) {
-    const { made, spots } = programs[name];
+    const { made, spots } = kit.programs[name];
     gl.useProgram(made);
     gl.uniformMatrix4fv(spots.view, false, view);
     if (spots.eye) gl.uniform3fv(spots.eye, camera.eye);
@@ -189,7 +200,7 @@ export function createStage(canvas) {
 
   function flush(name, list) {
     if (!list.length) return;
-    const { array, buffer, stride, count } = instanced[name];
+    const { array, buffer, stride, count } = kit.instanced[name];
     use(name);
     gl.bindVertexArray(array);
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
@@ -200,8 +211,8 @@ export function createStage(canvas) {
   function paintMesh(part) {
     const { data, grid } = part.type === "mesh" ? gridMesh(part) : faceMesh(part);
     const spots = use("mesh");
-    gl.bindVertexArray(meshArray);
-    gl.bindBuffer(gl.ARRAY_BUFFER, meshBuffer);
+    gl.bindVertexArray(kit.meshArray);
+    gl.bindBuffer(gl.ARRAY_BUFFER, kit.meshBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
     gl.uniform3fv(spots.tint, channels(part.color).map((v) => v / 255));
     gl.uniform4f(spots.look, part.alpha, part.ramp ? 1 : 0, grid ? 1 : 0, 0);
@@ -219,6 +230,7 @@ export function createStage(canvas) {
       return ratio;
     },
     render(parts, orbit) {
+      if (!kit) return;
       camera = orbit;
       const ratio = this.resize();
       gl.viewport(0, 0, size[0], size[1]);

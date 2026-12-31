@@ -2,6 +2,21 @@
 
 Todas as mudanças relevantes deste projeto são registradas aqui. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [1.2.1] - 2026-12-30
+
+### Corrigido
+- **Abertura sem fim no celular:** logo depois de uma publicação, o navegador podia juntar arquivos da versão antiga com os da nova e ficar parado na tela de abertura. O site agora guarda os arquivos de cada versão em uma pasta própria, e as versões não se misturam mais.
+- **Abertura sem saída:** quando um arquivo não chega, ou o navegador é antigo demais, o Eixo diz o motivo e oferece o botão de tentar de novo. Se a abertura demorar, o botão aparece na própria tela de abertura.
+- **Página aberta em segundo plano:** a abertura parava enquanto a aba não estava à vista e desistia depois de dois minutos. Agora ela termina sozinha, e não espera mais de três segundos pelas fontes.
+- **Simulação que sumia ao voltar para o navegador:** o celular tira a placa de vídeo das páginas que ficam em segundo plano. O laboratório agora redesenha a cena quando ela volta, sem recarregar a página.
+- **Cena em branco em tela baixa:** com o celular deitado, trocar de simulação com os ajustes abertos deixava a cena vazia.
+- **Simulação e exercícios que não carregam:** em vez de nada acontecer, o Eixo mostra o motivo e o botão de tentar de novo. Voltar no navegador também recupera a tela.
+- **Figuras em celulares de 2022:** prismas, pirâmides e a curva do dragão não abriam no iOS 15 e em versões do Chrome anteriores à 110.
+
+### Alterado
+- **Publicação do site:** o fluxo do GitHub Pages monta o site com `scripts/montar-site.mjs`. O aplicativo de Windows continua com os mesmos arquivos.
+- **Testes:** mais doze, para arquivo que falta, versões misturadas, abertura demorada ou em segundo plano, navegador antigo, perda da placa de vídeo, tela baixa e o site montado.
+
 ## [1.2.0] - 2026-12-30
 
 ### Adicionado

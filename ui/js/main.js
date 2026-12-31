@@ -1,6 +1,6 @@
 import { startAppearance } from "./core/appearance.js";
 import { h } from "./core/dom.js";
-import { canPop, fillScreen, isApp, leaveFullscreen, toggleFullscreen } from "./core/host.js";
+import { canPop, fillScreen, leaveFullscreen, toggleFullscreen } from "./core/host.js";
 import { reducedMotion } from "./core/motion.js";
 import { createSplash } from "./core/splash.js";
 import { createStage } from "./engine/stage.js";
@@ -9,18 +9,26 @@ import { createPracticeView } from "./views/practice.js";
 import { createSearch } from "./views/search.js";
 import { createStudyView } from "./views/study.js";
 
+const FONTS = 3000;
 const root = document.getElementById("tela");
 const splash = createSplash();
 const views = new Map();
 let stage = null;
 let current = null;
+let turn = 0;
+
+const report = (error) => window.dispatchEvent(new CustomEvent("falha", { detail: error?.message ?? String(error) }));
+
+function navigate() {
+  const now = ++turn;
+  apply().catch((error) => { if (now === turn) report(error); });
+}
 
 const app = {
   go(...route) {
     const next = `#/${route.filter(Boolean).join("/")}`;
-    if (window.location.hash === next) return apply();
-    window.location.hash = next;
-    return undefined;
+    if (window.location.hash === next) navigate();
+    else window.location.hash = next;
   },
   search: () => search.open(),
   calm: reducedMotion,
@@ -43,19 +51,11 @@ async function apply() {
   const { name, rest } = parse();
   if (!views.has(name)) views.set(name, MAKERS[name]());
   const next = views.get(name);
-  if (current !== next) {
-    current?.leave();
-    current?.element.remove();
-    root.append(next.element);
-    current = next;
-  }
+  if (current !== next) current?.leave();
+  if (!next.element.isConnected) root.replaceChildren(next.element);
+  current = next;
   await next.enter(...rest);
   if (current === next) app.retitle();
-}
-
-function fail(message) {
-  splash.remove();
-  root.replaceChildren(h("section", { class: "view failure" }, h("h1", null, "O Eixo não abriu"), h("p", null, message)));
 }
 
 window.addEventListener("keydown", (event) => {
@@ -82,7 +82,7 @@ async function start() {
   startAppearance();
   await splash.run(async (show) => {
     await show(0.1);
-    await document.fonts.ready;
+    await Promise.race([document.fonts.ready, new Promise((done) => setTimeout(done, FONTS))]);
     await show(0.35);
     stage = createStage(h("canvas", { id: "palco", "aria-hidden": "true" }));
     await show(0.6);
@@ -90,8 +90,8 @@ async function start() {
     await apply();
     await show(1);
   });
-  window.addEventListener("hashchange", apply);
+  window.addEventListener("hashchange", navigate);
   await splash.close();
 }
 
-start().catch((error) => fail(`Feche e abra de novo. Se continuar, atualize o ${isApp ? "driver da placa de vídeo" : "navegador"}. Detalhe: ${error.message}`));
+start().catch(report);

@@ -3,7 +3,7 @@ name: Site
 on:
   push:
     branches: [main]
-    paths: ["ui/**", ".github/workflows/pages.yml"]
+    paths: ["ui/**", "scripts/montar-site.mjs", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -36,10 +36,11 @@ jobs:
       url: ${{ steps.site.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
-      - name: Separar os arquivos do site
-        run: |
-          mkdir site
-          cp -r ui/index.html ui/css ui/fonts ui/img ui/js ui/vendor site/
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Montar o site
+        run: node scripts/montar-site.mjs site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
