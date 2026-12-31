@@ -46,6 +46,8 @@ td:first-child{font-weight:600}
 figure{margin:4mm 0 5mm;break-inside:avoid}
 figure img{width:calc(100% - .4mm);display:block;border:.5pt solid #CDBFAA;border-radius:2mm}
 .lado{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+.celular{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm}
+.pagina{break-before:page}
 figcaption{font-size:8.4pt;color:#5C4034;margin-top:1.8mm}
 .aviso{border-left:2pt solid #5D1C16;background:#F5EFE6;padding:3.5mm 4.5mm;margin:4mm 0;break-inside:avoid;print-color-adjust:exact}
 .formula{background:#F5EFE6;padding:4.5mm;margin:3.5mm 0;text-align:center;font-size:12pt;break-inside:avoid;print-color-adjust:exact}

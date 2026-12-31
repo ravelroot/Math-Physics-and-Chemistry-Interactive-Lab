@@ -1,5 +1,6 @@
 import { cross, normalize, sub } from "../core/math.js";
 import { INK, RAMP, WELL, channels } from "./colors.js";
+import { NARROW } from "./orbit.js";
 
 const HEAD = "#version 300 es\nprecision highp float;\n";
 
@@ -98,7 +99,7 @@ function cylinder(sides) {
 
 function matrix(camera, width, height) {
   const { eye, forward, right, up } = camera.basis;
-  const focus = Math.min(1, (width * 0.62) / height) / camera.lens;
+  const focus = Math.min(1, (width * NARROW) / height) / camera.lens;
   const [near, far] = [0.05, 400];
   const [fx, fy, a, b] = [(focus * height) / width, focus, (far + near) / (far - near), (-2 * far * near) / (far - near)];
   const row = (axis) => [axis[0], axis[1], axis[2], -(axis[0] * eye[0] + axis[1] * eye[1] + axis[2] * eye[2])];

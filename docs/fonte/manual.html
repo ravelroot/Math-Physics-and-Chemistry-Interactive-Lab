@@ -10,7 +10,7 @@
 <li><b>{{total_calculadoras}} calculadoras</b> para usar com os seus números.</li>
 <li><b>Laboratório com {{total_simulacoes}} simulações em 3D</b>, dez delas calculadas em tempo real.</li>
 <li><b>Busca</b> por qualquer assunto, sem depender de acentos.</li>
-<li><b>Progresso</b> guardado no seu computador, com o ponto em que você parou.</li>
+<li><b>Progresso</b> guardado no seu aparelho, com o ponto em que você parou.</li>
 <li><b>Tema claro e escuro</b> e quatro paletas de cores.</li>
 <li>Funciona sem internet, sem conta e sem anúncios.</li>
 </ul>
@@ -77,7 +77,7 @@
 <pre><code>go run ./cmd/preview</code></pre>
 
 <h1>Guia das telas</h1>
-<p class="abertura">São três partes: <b>Laboratório</b>, <b>Estudar</b> e <b>Exercícios</b>. Os botões ficam sempre no alto, com a busca, a paleta de cores, o tema e a tela cheia à direita.</p>
+<p class="abertura">São três partes: <b>Laboratório</b>, <b>Estudar</b> e <b>Exercícios</b>. Os botões ficam no alto, com a busca, a paleta de cores, o tema e a tela cheia à direita. No celular, as três partes ficam embaixo.</p>
 <h2>Abertura</h2>
 <figure><img src="/docs/images/abertura.png" alt="Marca no centro da tela e uma linha fina embaixo"><figcaption>A linha mostra o carregamento de verdade: fontes, cena e primeira tela.</figcaption></figure>
 <p>No aplicativo, a janela já abre maximizada. Para a tela cheia sem bordas, aperte <b>F11</b> ou use o botão no canto superior direito.</p>
@@ -96,7 +96,7 @@
 <h2>Uma aula</h2>
 <figure><img src="/docs/images/figura-derivada.png" alt="Tópico sobre derivada, com a figura, o botão de play e a linha do tempo"><figcaption>À esquerda, os tópicos do módulo. No centro, a figura com o play.</figcaption></figure>
 <p>Cada tópico segue a mesma ordem: figura, explicação curta, fórmula, um uso na prática, calculadora quando faz sentido e exercício resolvido. No fim, <b>Marcar como estudado</b> guarda o progresso e marca o tópico no índice.</p>
-<p>Clique em um tópico do índice para ir até ele. O endereço guarda o tópico aberto, então voltar ou recarregar leva ao mesmo ponto. Em janelas com menos de 1080 pixels e no celular, o índice fica no começo da aula, em listas que abrem com um clique.</p>
+<p>Clique em um tópico do índice para ir até ele. O endereço guarda o tópico aberto, então voltar ou recarregar leva ao mesmo ponto. Em janelas com menos de 1080 pixels, o índice fica no começo da aula, em listas que abrem com um clique.</p>
 <h2>As figuras</h2>
 <table><thead><tr><th>Controle</th><th>O que faz</th></tr></thead><tbody>
 <tr><td>Play</td><td>Inicia e pausa a animação. O botão no meio da figura também começa</td></tr>
@@ -105,7 +105,7 @@
 <tr><td>Ajustes</td><td>Mudam os números da figura. A animação só pausa quando ela usa o mesmo ajuste, e depois continua do valor escolhido</td></tr>
 <tr><td>Arrastar</td><td>Gira as figuras em 3D e move os pontos marcados nas figuras planas</td></tr>
 </tbody></table>
-<p>A frase embaixo da figura explica o que está acontecendo com os números daquele momento. Só a figura que está na tela se move, para não gastar o computador à toa.</p>
+<p>A frase embaixo da figura explica o que está acontecendo com os números daquele momento. Só a figura que está na tela se move, para não gastar o computador ou a bateria à toa.</p>
 <div class="lado"><figure><img src="/docs/images/figura-quimica.png" alt="Tabela periódica interativa"><figcaption>A tabela periódica mostra os dados de cada elemento.</figcaption></figure><figure><img src="/docs/images/figura-maquinas.png" alt="Engrenagem planetária animada"><figcaption>Engrenagem planetária, na matéria Aplicada.</figcaption></figure></div>
 <h2>Calculadoras</h2>
 <figure><img src="/docs/images/calculadora.png" alt="Calculadora de relatividade com três campos e três resultados"><figcaption>O resultado muda enquanto você digita.</figcaption></figure>
@@ -143,6 +143,18 @@
 <tr><td>F11</td><td>Tela cheia</td></tr>
 <tr><td>Esc</td><td>Volta: da aula para a escolha, da escolha para o laboratório, ou sai da tela cheia</td></tr>
 </tbody></table>
+<div class="pagina">
+<h2>No celular</h2>
+<p>Abra o endereço do site no navegador do celular. O conteúdo é o mesmo, com a tela organizada para o toque.</p>
+<div class="celular"><figure><img src="/docs/images/celular-laboratorio.png" alt="Laboratório no celular"><figcaption>A simulação, os controles e as três partes embaixo.</figcaption></figure><figure><img src="/docs/images/celular-ajustes.png" alt="Painel de ajustes aberto no celular"><figcaption>Os ajustes em um painel, com a cena à vista.</figcaption></figure><figure><img src="/docs/images/celular-aula.png" alt="Aula no celular"><figcaption>Uma aula, com a figura e a explicação.</figcaption></figure><figure><img src="/docs/images/celular-exercicio.png" alt="Exercício no celular"><figcaption>Um exercício, com os filtros recolhidos.</figcaption></figure></div>
+<table><thead><tr><th>Parte</th><th>Como fica no celular</th></tr></thead><tbody>
+<tr><td>Navegação</td><td>Laboratório, Estudar e Exercícios ficam em uma barra embaixo. A busca, as paletas e o tema continuam no alto</td></tr>
+<tr><td>Laboratório</td><td>Um dedo gira a cena e dois dedos aproximam. A lista de simulações e os ajustes abrem em um painel acima dos controles, e um toque na cena fecha. A cena continua à vista enquanto você mexe nos ajustes, e a câmera se ajusta para ela caber inteira. A explicação e o botão <b>Estudar este assunto</b> ficam no fim do painel</td></tr>
+<tr><td>Aula</td><td>O índice mostra só os tópicos do módulo. Para ir a outro módulo, use o botão de voltar no alto da aula, a busca ou os botões no fim da aula</td></tr>
+<tr><td>Exercícios</td><td>Os filtros começam recolhidos e mostram o que está escolhido. Toque em <b>Filtros</b> para mudar a matéria, o nível ou o módulo</td></tr>
+<tr><td>Aparelho deitado</td><td>As três partes voltam para o alto, para sobrar altura, e a cena é enquadrada de novo</td></tr>
+</tbody></table>
+</div>
 
 <h1>Conteúdo</h1>
 <p class="abertura">A lista completa dos módulos e dos tópicos, na ordem em que aparecem no programa.</p>
@@ -285,7 +297,7 @@
 <table class="caminhos"><thead><tr><th>Comando</th><th>O que confere</th></tr></thead><tbody>
 <tr><td><code>npm test</code></td><td>Cada tópico tem explicação, fórmula, animação e exercício. As fórmulas abrem no KaTeX. As figuras rodam do começo ao fim com todos os ajustes nos limites, sem número quebrado. As respostas batem com a conta. As calculadoras, a tabela periódica, as moléculas, os cristais, as simulações e a busca dão valores conhecidos. O contraste é medido nas oito combinações de tema e paleta</td></tr>
 <tr><td><code>go test ./...</code></td><td>Arquivos embutidos, tipos, caminhos proibidos, módulos importados, ausência de endereços externos e o formato do pedido de cor da janela</td></tr>
-<tr><td><code>python -m unittest tests/interface_test.py</code></td><td>Abre todos os módulos e todas as simulações no navegador, usa o play, os ajustes, os temas, as paletas, os exercícios, as calculadoras e a busca, mede a abertura e as larguras de tela e falha com qualquer erro no console ou pedido externo</td></tr>
+<tr><td><code>python -m unittest tests/interface_test.py</code></td><td>Abre todos os módulos e todas as simulações no navegador, usa o play, os ajustes, os temas, as paletas, os exercícios, as calculadoras e a busca, mede a abertura e as larguras de tela, repete todos os módulos em tela de celular e falha com qualquer erro no console ou pedido externo</td></tr>
 <tr><td><code>python -m unittest tests/banco_test.py</code></td><td>Carrega todo o conteúdo no banco sugerido e confere as regras</td></tr>
 </tbody></table>
 <p>Os testes de interface pedem <code>pip install playwright</code> e <code>playwright install chromium</code>. No GitHub, tudo roda a cada envio, junto com a compilação no Windows e a busca por vulnerabilidades conhecidas.</p>
@@ -294,10 +306,11 @@
 <table><thead><tr><th>Situação</th><th>O que fazer</th></tr></thead><tbody>
 <tr><td>"O Eixo precisa do WebView2"</td><td>Baixe o Evergreen Bootstrapper no site da Microsoft, instale e abra o Eixo de novo</td></tr>
 <tr><td>O laboratório não aparece</td><td>A placa de vídeo está sem WebGL2. O Eixo abre direto em Estudar, que funciona sem ela. Atualize o driver para usar o laboratório</td></tr>
-<tr><td>"O Eixo não abriu"</td><td>Feche e abra de novo. Se continuar, atualize o driver da placa de vídeo</td></tr>
+<tr><td>"O Eixo não abriu"</td><td>Feche e abra de novo. Se continuar, atualize o driver da placa de vídeo ou, no site, o navegador</td></tr>
 <tr><td>Quero sair da tela cheia ou fechar</td><td>Aperte F11 ou Esc. A barra da janela volta, com o botão de fechar</td></tr>
 <tr><td>"Esta aula não abriu"</td><td>Acontece no site quando a conexão cai. Clique em <b>Tentar de novo</b></td></tr>
 <tr><td>As figuras não começam sozinhas</td><td>É assim mesmo: aperte o play. No laboratório, a cena começa parada se o Windows estiver com as animações reduzidas</td></tr>
+<tr><td>O botão de paletas não aparece no celular</td><td>O navegador é antigo e não tem esse tipo de menu, como o do iOS 16. Atualize o sistema ou o navegador para usar as paletas</td></tr>
 <tr><td>As cores não são as que eu quero</td><td>Use a lua ou o sol para trocar o tema e o botão com os quadrados para trocar a paleta</td></tr>
 <tr><td>O progresso sumiu</td><td>Ele fica no aparelho e no navegador em que foi feito. Limpar os dados do navegador também apaga o progresso</td></tr>
 <tr><td>O site não atualizou depois do envio</td><td>Veja o fluxo <b>Site</b> em <b>Actions</b> e confira se <b>Settings</b>, <b>Pages</b>, <b>Source</b> está em <b>GitHub Actions</b></td></tr>

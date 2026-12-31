@@ -79,7 +79,7 @@ export function createStudyView(app) {
 
     article.replaceChildren(h("div", { class: "page chooser" },
       h("header", { class: "hero" },
-        h("div", null, kicker(1, "Estudar"), h("h1", null, "O que você quer estudar?"), h("p", { class: "lead" }, "Cada tópico tem uma animação para dar play, uma explicação curta e um exercício resolvido. O progresso fica guardado neste computador.")),
+        h("div", null, kicker(1, "Estudar"), h("h1", null, "O que você quer estudar?"), h("p", { class: "lead" }, "Cada tópico tem uma animação para dar play, uma explicação curta e um exercício resolvido. O progresso fica guardado neste aparelho.")),
         progressCard(place)),
       h("section", { class: "block" }, kicker(2, "Matéria"), h("div", { class: "subjects", role: "group", "aria-label": "Matéria" }, tiles)),
       h("section", { class: "block" }, h("div", { class: "block-head" }, h("div", null, kicker(3, "Módulos"), lead), levels), list)));

@@ -1,6 +1,6 @@
 import { startAppearance } from "./core/appearance.js";
 import { h } from "./core/dom.js";
-import { fillScreen, leaveFullscreen, toggleFullscreen } from "./core/host.js";
+import { canPop, fillScreen, isApp, leaveFullscreen, toggleFullscreen } from "./core/host.js";
 import { reducedMotion } from "./core/motion.js";
 import { createSplash } from "./core/splash.js";
 import { createStage } from "./engine/stage.js";
@@ -66,7 +66,7 @@ window.addEventListener("keydown", (event) => {
   }
   if (event.target.matches?.("input:not([type=range]), select, textarea") && event.key !== "Escape") return;
   if (event.key === "Escape") {
-    if (document.querySelector(":popover-open")) return;
+    if (canPop && document.querySelector(":popover-open")) return;
     if (!document.fullscreenElement && !current?.escape?.()) leaveFullscreen();
     return;
   }
@@ -94,4 +94,4 @@ async function start() {
   await splash.close();
 }
 
-start().catch((error) => fail(`Feche e abra de novo. Se continuar, atualize o driver da placa de vídeo. Detalhe: ${error.message}`));
+start().catch((error) => fail(`Feche e abra de novo. Se continuar, atualize o ${isApp ? "driver da placa de vídeo" : "navegador"}. Detalhe: ${error.message}`));

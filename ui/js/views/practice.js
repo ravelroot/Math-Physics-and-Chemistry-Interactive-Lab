@@ -15,6 +15,8 @@ export function createPracticeView(app) {
   const state = { area: areas[0].id, level: "", module: "", filter: "todos" };
   const card = h("div", { class: "practice-card" });
   const tally = h("div", { class: "progress-line" });
+  const brief = h("span");
+  const phone = window.matchMedia("(max-width:640px),(max-width:1080px) and (max-height:500px)");
   let queue = [];
   let at = 0;
   let ticket = 0;
@@ -47,6 +49,8 @@ export function createPracticeView(app) {
   async function collect() {
     const now = ++ticket;
     const chosen = modulesNow().filter((item) => !state.module || item.id === state.module);
+    const only = state.filter !== FILTERS[0][0] && FILTERS.find(([value]) => value === state.filter)[1];
+    brief.textContent = [findArea(state.area).short, LEVELS[state.level], state.module && chosen[0]?.title, only].filter(Boolean).join(", ");
     const lessons = await Promise.all(chosen.map((item) => loadLesson(state.area, item.id)));
     if (now !== ticket) return;
     queue = lessons.flatMap((lesson, i) => lesson.topics.flatMap((topic) => topic.exercises.map((item, k) => ({ item, topic, module: chosen[i], key: `${state.area}/${chosen[i].id}/${topic.id}/${k + 1}` }))))
@@ -65,13 +69,16 @@ export function createPracticeView(app) {
     card.replaceChildren(
       h("div", { class: "practice-head" }, h("span", null, `${decimal(at + 1, 0)} de ${decimal(queue.length, 0)}`), h("button", { type: "button", class: "crumb", onClick: () => app.go("estudar", state.area, module.id, topic.id) }, `${module.title}: ${topic.title}`)),
       exercise(item, { key, number: at + 1, done: report }),
-      h("div", { class: "actions practice-nav" }, button("Anterior", () => move(-1)), button("Próximo", () => move(1)), button("Sortear", () => { at = Math.floor(Math.random() * queue.length); show(); })));
+      h("div", { class: "actions practice-nav" }, button("Anterior", () => move(-1)), button("Próximo", () => move(1)), button("Sortear", () => jump(Math.floor(Math.random() * queue.length)))));
   }
 
-  function move(way) {
-    at = (at + way + queue.length) % queue.length;
+  function jump(index) {
+    at = index;
     show();
+    if (card.getBoundingClientRect().top < article.getBoundingClientRect().top) card.scrollIntoView();
   }
+
+  const move = (way) => jump((at + way + queue.length) % queue.length);
 
   const filters = FILTERS.map(([value, text]) => h("button", { type: "button", "aria-pressed": String(value === state.filter), onClick: (event) => {
     state.filter = value;
@@ -86,20 +93,24 @@ export function createPracticeView(app) {
       delete erase.dataset.sure;
       collect();
     } else erase.dataset.sure = "sim";
-    erase.textContent = sure ? "Zerar o progresso" : "Apagar mesmo? Clique de novo";
+    erase.textContent = sure ? "Zerar o progresso" : "Apagar mesmo? Aperte de novo";
   }, "danger");
+
+  const panel = h("details", null, h("summary", null, "Filtros", brief), h("div", { class: "filters-body" },
+    h("section", null, h("h2", null, "Matéria"), h("div", { class: "choices", role: "group", "aria-label": "Matéria" }, subjects)),
+    h("section", null, choose("level", "Nível", [["", "Todos os níveis"], ...Object.entries(LEVELS)]), choose("module", "Módulo", [])),
+    h("section", null, h("h2", null, "Mostrar"), h("div", { class: "choices", role: "group", "aria-label": "Mostrar" }, filters)),
+    h("section", { class: "practice-foot" }, erase)));
+  const fit = () => { panel.open = !phone.matches; };
+  phone.addEventListener("change", fit);
+  fit();
 
   article.append(h("div", { class: "page" },
     h("header", { class: "hero" },
       h("div", null, kicker(1, "Exercícios"), h("h1", null, "Exercícios resolvidos"), h("p", { class: "lead" }, "Um de cada vez, com a solução passo a passo quando você precisar.")),
       h("aside", { class: "card progress-card", "aria-label": "Seu progresso" }, tally)),
     h("div", { class: "practice" },
-      h("aside", { class: "card filters", "aria-label": "Filtros" },
-        h("section", null, h("h2", null, "Matéria"), h("div", { class: "choices", role: "group", "aria-label": "Matéria" }, subjects)),
-        h("section", null, choose("level", "Nível", [["", "Todos os níveis"], ...Object.entries(LEVELS)]), choose("module", "Módulo", [])),
-        h("section", null, h("h2", null, "Mostrar"), h("div", { class: "choices", role: "group", "aria-label": "Mostrar" }, filters)),
-        h("section", { class: "practice-foot" }, erase)),
-      card)));
+      h("aside", { class: "card filters", "aria-label": "Filtros" }, panel), card)));
   refill();
 
   return {

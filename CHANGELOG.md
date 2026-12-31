@@ -2,6 +2,26 @@
 
 Todas as mudanças relevantes deste projeto são registradas aqui. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [1.2.0] - 2026-12-30
+
+### Adicionado
+- **Versão para celular:** no navegador do celular, Laboratório, Estudar e Exercícios ficam em uma barra embaixo, ao alcance do polegar. Botões, campos e linhas do tempo têm tamanho para o dedo, e a tela respeita o recorte da câmera e a barra de gestos.
+- **Laboratório no celular:** a lista de simulações e os ajustes abrem em um painel acima dos controles, com a cena à vista enquanto você mexe nos ajustes. A linha do tempo ocupa a largura toda.
+- **Cena do tamanho certo:** no celular, em pé ou deitado, a câmera mede cada simulação para ela caber inteira acima dos controles, e se reajusta quando o aparelho gira.
+- **Busca em tela cheia** no celular.
+- **Testes de celular:** todos os módulos abertos em uma tela de 360 pixels, sem nada cortado e sem botão pequeno demais, e o enquadramento das cenas em pé e deitado.
+
+### Alterado
+- **Exercícios no celular:** os filtros começam recolhidos, com o resumo do que está escolhido, e o exercício já aparece na primeira tela.
+- **Trocar de exercício** volta para o começo dele quando a página estava rolada.
+- **Aula no celular:** o índice mostra só os tópicos do módulo. Os outros módulos ficam no botão de voltar, na busca e no fim da aula.
+- **Tela cheia:** o botão só aparece onde o navegador permite.
+
+### Corrigido
+- **Esconder a interface** com os dois painéis do laboratório fechados fazia a cena sumir, junto com o botão de voltar.
+- **Resultados da busca** eram cortados em telas com menos de 390 pixels.
+- **Navegadores antigos**, sem suporte ao menu suspenso das paletas, abrem sem esse botão, em vez de deixar o menu aberto sobre a página.
+
 ## [1.1.2] - 2026-12-30
 
 ### Alterado

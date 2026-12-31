@@ -16,6 +16,16 @@ INTERFACE = RAIZ / "ui"
 ARGUMENTOS = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
 RUIDO = "GPU stall due to ReadPixels"
 QUEBRADO = re.compile(r"NaN|undefined|Infinity|\[object")
+TELA_DE_CELULAR = """() => {
+  const visiveis = (seletor) => [...document.querySelectorAll(seletor)].map((no) => [no, no.getBoundingClientRect()]).filter(([no, { width }]) => width && no.checkVisibility({ visibilityProperty: true }));
+  const nome = (no, caixa) => `${no.tagName}.${no.getAttribute("class") ?? ""} ${Math.round(caixa.width)}x${Math.round(caixa.height)}`;
+  const rolagem = document.querySelector(".article");
+  return {
+    sobra: Math.max(document.documentElement.scrollWidth - innerWidth, rolagem ? rolagem.scrollWidth - rolagem.clientWidth : 0),
+    fora: visiveis(".view *").filter(([no, { left, right }]) => (right > innerWidth + 1 || left < -1) && !no.closest(".tex-block, .kit-scroll, .tags, .katex")).map(([no, caixa]) => nome(no, caixa)),
+    pequenos: visiveis(".view :is(button, select, summary, input, textarea)").filter(([, { width, height }]) => width < 40 || height < 40).map(([no, caixa]) => nome(no, caixa)),
+  };
+}"""
 
 
 class Silencioso(http.server.SimpleHTTPRequestHandler):
@@ -42,10 +52,27 @@ class Interface(unittest.TestCase):
     def setUp(self):
         self.problemas = []
         self.pedidos = []
-        self.pagina = self.navegador.new_page(viewport={"width": 1280, "height": 720})
-        self.pagina.on("pageerror", lambda erro: self.problemas.append(str(erro)))
-        self.pagina.on("console", lambda m: self.problemas.append(m.text) if m.type in ("error", "warning") and RUIDO not in m.text else None)
-        self.pagina.on("request", lambda pedido: self.pedidos.append(pedido.url))
+        self.pagina = self.vigiar(self.navegador.new_page(viewport={"width": 1280, "height": 720}))
+
+    def vigiar(self, pagina):
+        pagina.on("pageerror", lambda erro: self.problemas.append(str(erro)))
+        pagina.on("console", lambda m: self.problemas.append(m.text) if m.type in ("error", "warning") and RUIDO not in m.text else None)
+        pagina.on("request", lambda pedido: self.pedidos.append(pedido.url))
+        return pagina
+
+    def celular(self, largura=390, altura=844):
+        self.pagina.close()
+        contexto = self.navegador.new_context(viewport={"width": largura, "height": altura}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        self.addCleanup(contexto.close)
+        self.pagina = self.vigiar(contexto.new_page())
+
+    def caixa(self, seletor):
+        return self.pagina.locator(seletor).first.bounding_box()
+
+    def conferir_celular(self):
+        medidas = self.pagina.evaluate(TELA_DE_CELULAR)
+        self.assertLessEqual(medidas["sobra"], 0)
+        self.assertEqual((medidas["fora"], medidas["pequenos"]), ([], []))
 
     def tearDown(self):
         self.pagina.close()
@@ -379,6 +406,141 @@ class Interface(unittest.TestCase):
         self.pagina.get_by_role("button", name="Mostrar ou esconder os ajustes").click()
         self.pagina.locator("#palco").click(position={"x": 60, "y": 60})
         expect(direita).to_be_hidden()
+
+    def test_celular_tem_as_abas_embaixo_e_botoes_para_o_dedo(self):
+        self.celular()
+        self.abrir()
+        abas = self.caixa(".tabs")
+        self.assertEqual((abas["x"], abas["width"], abas["y"] + abas["height"]), (0, 390, 844))
+        self.assertGreaterEqual(self.caixa(".tabs button")["height"], 48)
+        self.assertLessEqual(self.caixa(".statusbar")["y"] + self.caixa(".statusbar")["height"], abas["y"])
+        for aba, espera, caminhos in (("Estudar", ".chooser", ("", "/fisica/relatividade", "/quimica/tabela")), ("Exercícios", ".exercise", ("",)), ("Laboratório", ".lab", ("",))):
+            self.pagina.locator(".tabs").get_by_role("button", name=aba).tap()
+            self.pagina.wait_for_selector(espera)
+            for caminho in caminhos:
+                if caminho:
+                    self.ir(self.pagina.evaluate("location.hash") + caminho)
+                    self.pagina.wait_for_selector(".part")
+                self.pagina.wait_for_timeout(300)
+                with self.subTest(f"{aba}{caminho}"):
+                    self.conferir_celular()
+
+    def test_celular_abre_os_paineis_do_laboratorio_por_cima_da_cena(self):
+        for largura, altura in ((390, 844), (360, 640), (320, 568)):
+            with self.subTest(largura):
+                self.celular(largura, altura)
+                self.abrir("#/laboratorio/toro", ".lab")
+                barra = self.caixa(".toolbar")
+                self.assertGreaterEqual(barra["x"], 0)
+                self.assertLessEqual(barra["x"] + barra["width"], largura)
+                for botao, painel in (("Mostrar ou esconder as simulações", ".side-left"), ("Mostrar ou esconder os ajustes", ".side-right")):
+                    self.pagina.get_by_role("button", name=botao).tap()
+                    expect(self.pagina.locator(painel)).to_be_visible()
+                    self.pagina.wait_for_timeout(300)
+                    folha = self.caixa(painel)
+                    self.assertGreaterEqual(folha["x"], 0)
+                    self.assertLessEqual(folha["x"] + folha["width"], largura)
+                    self.assertGreaterEqual(folha["y"], self.caixa(".topbar")["height"])
+                    self.assertLessEqual(folha["y"] + folha["height"], barra["y"])
+                expect(self.pagina.locator(".side-left")).to_be_hidden()
+                self.assertLessEqual(self.caixa("#palco")["y"] + self.caixa("#palco")["height"], folha["y"], "a cena fica à vista")
+                ajuste = self.pagina.get_by_role("slider", name="Raio do tubo").bounding_box()
+                self.assertLessEqual(ajuste["y"], folha["y"] + folha["height"], "o ajuste aparece sem rolar")
+                self.pagina.locator("#palco").tap(position={"x": 40, "y": 4})
+                expect(self.pagina.locator(".side-right")).to_be_hidden()
+                self.pagina.get_by_role("button", name="Mostrar ou esconder as simulações").tap()
+                self.pagina.locator(".side-left").get_by_role("button", name="Atrator de Lorenz").tap()
+                expect(self.pagina.locator(".statusbar strong")).to_have_text("Atrator de Lorenz")
+                expect(self.pagina.locator(".side-left")).to_be_hidden()
+                self.pagina.get_by_role("button", name="Esconder a interface (H)").tap()
+                self.assertEqual(self.caixa("#palco")["height"], altura)
+                self.pagina.get_by_role("button", name="Mostrar a interface").tap()
+                expect(self.pagina.locator(".tabs")).to_be_visible()
+
+    def test_celular_busca_em_tela_cheia_e_conta_sem_as_abas(self):
+        self.celular(360, 640)
+        self.abrir("#/estudar/fisica/relatividade", ".calculator")
+        self.pagina.get_by_role("button", name="Buscar").tap()
+        self.pagina.keyboard.type("deriv")
+        expect(self.pagina.locator(".search-results li").first).to_contain_text("Derivadas")
+        self.assertEqual(self.caixa(".search"), {"x": 0, "y": 0, "width": 360, "height": 640})
+        resultado = self.caixa(".search-results button")
+        self.assertLessEqual(resultado["x"] + resultado["width"], 360)
+        self.pagina.get_by_role("button", name="Fechar a busca").tap()
+        campo = self.pagina.locator(".calculator input").first
+        campo.tap()
+        expect(self.pagina.locator(".tabs")).to_be_hidden()
+        self.assertGreaterEqual(float(campo.evaluate("(no) => getComputedStyle(no).fontSize.replace('px', '')")), 16)
+        self.pagina.locator(".chapter-title").tap()
+        expect(self.pagina.locator(".tabs")).to_be_visible()
+
+    def test_celular_filtros_recolhidos_e_exercicio_na_primeira_tela(self):
+        self.celular()
+        self.abrir("#/exercicios", ".exercise")
+        filtros, materias = self.pagina.locator(".filters summary"), self.pagina.locator(".choices").first
+        expect(materias).to_be_hidden()
+        cartao = self.caixa(".exercise")
+        self.assertLessEqual(cartao["y"] + cartao["height"], self.caixa(".tabs")["y"])
+        filtros.tap()
+        materias.get_by_role("button", name="Física").tap()
+        self.pagina.get_by_label("Nível").select_option("avancado")
+        expect(filtros).to_have_text("FiltrosFísica, Avançado")
+        self.conferir_celular()
+        filtros.tap()
+        self.pagina.get_by_role("button", name="Ver o primeiro passo").tap()
+        self.pagina.locator(".article").evaluate("(a) => a.scrollTo(0, a.scrollHeight)")
+        self.pagina.get_by_role("button", name="Próximo", exact=True).tap()
+        expect(self.pagina.locator(".practice-head span")).to_contain_text("2 de")
+        self.assertGreaterEqual(self.caixa(".practice-head")["y"], self.caixa(".article")["y"])
+        self.pagina.set_viewport_size({"width": 1280, "height": 720})
+        expect(filtros).to_be_hidden()
+        expect(materias).to_be_visible()
+
+    def test_celular_todos_os_modulos_cabem_na_tela(self):
+        self.celular(360, 740)
+        self.abrir("#/estudar", ".chooser")
+        modulos = self.pagina.evaluate("import('./js/content/index.js').then(({ areas }) => areas.flatMap((a) => a.modules.map((m) => [`#/estudar/${a.id}/${m.id}`, m.title])))")
+        self.assertTrue(modulos)
+        for caminho, titulo in modulos:
+            with self.subTest(caminho):
+                self.ir(caminho)
+                expect(self.pagina.locator(".chapter-title")).to_have_text(titulo)
+                self.conferir_celular()
+
+    def test_navegador_sem_popover_abre_sem_o_menu_de_paletas(self):
+        self.celular()
+        self.pagina.add_init_script("delete HTMLElement.prototype.popover")
+        self.abrir()
+        self.assertEqual(self.pagina.locator(".menu").count(), 0)
+        self.assertEqual(self.pagina.get_by_role("button", name="Paleta de cores").count(), 0)
+        self.pagina.keyboard.press("h")
+        expect(self.pagina.locator(".lab.clean")).to_have_count(1)
+        self.pagina.keyboard.press("Escape")
+        expect(self.pagina.locator(".lab.clean")).to_have_count(0)
+
+    def test_esconder_a_interface_com_os_paineis_fechados(self):
+        self.abrir("#/laboratorio/toro", ".lab")
+        for painel in ("Mostrar ou esconder as simulações", "Mostrar ou esconder os ajustes"):
+            self.pagina.get_by_role("button", name=painel).click()
+        self.pagina.keyboard.press("h")
+        self.assertEqual(self.caixa("#palco"), {"x": 0, "y": 0, "width": 1280, "height": 720})
+        self.pagina.get_by_role("button", name="Mostrar a interface").click()
+        expect(self.pagina.locator(".toolbar")).to_be_visible()
+
+    def test_celular_deitado_mantem_as_abas_no_alto(self):
+        self.celular()
+        self.abrir("#/laboratorio/revolucao", ".lab")
+        self.assertLessEqual(self.caixa("#palco")["y"] + self.caixa("#palco")["height"], self.caixa(".toolbar")["y"])
+        self.pagina.set_viewport_size({"width": 844, "height": 390})
+        self.pagina.wait_for_timeout(300)
+        self.conferir_celular()
+        self.assertEqual(self.caixa(".tabs")["y"], 0)
+        self.assertLessEqual(self.caixa(".topbar")["height"], 46)
+        self.assertLessEqual(self.caixa("#palco")["y"] + self.caixa("#palco")["height"], self.caixa(".toolbar")["y"])
+        self.pagina.get_by_role("button", name="Mostrar ou esconder os ajustes").tap()
+        folha, barra = self.caixa(".side-right"), self.caixa(".toolbar")
+        self.assertGreaterEqual(folha["height"], 200)
+        self.assertLessEqual(folha["y"] + folha["height"], barra["y"])
 
 
 if __name__ == "__main__":

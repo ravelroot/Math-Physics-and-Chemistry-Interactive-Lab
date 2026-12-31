@@ -1,6 +1,7 @@
 import functools
 import http.server
 import os
+import sys
 import threading
 from pathlib import Path
 
@@ -62,6 +63,11 @@ def escuro(pagina):
     pagina.wait_for_timeout(900)
 
 
+def ajustes(pagina):
+    pagina.get_by_role("button", name="Mostrar ou esconder os ajustes").click()
+    pagina.wait_for_timeout(500)
+
+
 def esperar(tempo):
     return lambda pagina: pagina.wait_for_timeout(tempo)
 
@@ -90,6 +96,14 @@ TELAS = [
 ]
 
 
+CELULAR = [
+    ("celular-laboratorio", "#/laboratorio/ondulacao", None),
+    ("celular-ajustes", "#/laboratorio/toro", ajustes),
+    ("celular-aula", "#/estudar/matematica/derivadas", topico("derivada-como-inclinacao", 0.3)),
+    ("celular-exercicio", "#/exercicios/matematica/financeira", None),
+]
+
+
 def abrir_na_metade(pagina, endereco):
     pagina.goto(endereco, wait_until="commit")
     linha = pagina.locator("#abertura .linha")
@@ -97,7 +111,21 @@ def abrir_na_metade(pagina, endereco):
         pagina.wait_for_timeout(20)
 
 
+def fotografar(pagina, endereco, telas):
+    for nome, caminho, preparar in telas:
+        pagina.goto("about:blank")
+        pagina.goto(endereco + caminho)
+        pagina.wait_for_selector("#abertura", state="detached")
+        pagina.wait_for_timeout(1500)
+        if preparar:
+            preparar(pagina)
+        pagina.screenshot(path=DESTINO / f"{nome}.png")
+        print(nome)
+
+
 def main():
+    pedidas = set(sys.argv[1:])
+    pedida = lambda nome: not pedidas or nome in pedidas
     DESTINO.mkdir(parents=True, exist_ok=True)
     servidor = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Silencioso, directory=str(RAIZ / "ui")))
     threading.Thread(target=servidor.serve_forever, daemon=True).start()
@@ -106,17 +134,13 @@ def main():
         navegador = p.chromium.launch(args=ARGUMENTOS, executable_path=os.environ.get("NAVEGADOR") or None, chromium_sandbox=False)
         pagina = navegador.new_page(viewport={"width": 1440, "height": 810})
         pagina.add_init_script(PALETA)
-        abrir_na_metade(pagina, endereco)
-        pagina.screenshot(path=DESTINO / "abertura.png")
-        for nome, caminho, preparar in TELAS:
-            pagina.goto("about:blank")
-            pagina.goto(endereco + caminho)
-            pagina.wait_for_selector("#abertura", state="detached")
-            pagina.wait_for_timeout(1500)
-            if preparar:
-                preparar(pagina)
-            pagina.screenshot(path=DESTINO / f"{nome}.png")
-            print(nome)
+        if pedida("abertura"):
+            abrir_na_metade(pagina, endereco)
+            pagina.screenshot(path=DESTINO / "abertura.png")
+        fotografar(pagina, endereco, [tela for tela in TELAS if pedida(tela[0])])
+        celular = navegador.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        celular.add_init_script(PALETA)
+        fotografar(celular.new_page(), endereco, [tela for tela in CELULAR if pedida(tela[0])])
         navegador.close()
     servidor.shutdown()
 

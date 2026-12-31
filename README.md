@@ -5,8 +5,8 @@
 <h1 align="center">Eixo<br><sub><sup><sup><sub>Copyright (©) 2026 Erik Pimenta</sub></sup></sup></sub></h1>
 
 <p align="center">
-  Laboratório interativo de Matemática, Geometria, Física e Química para Windows e navegador, do básico ao avançado. Cada tópico tem uma animação para dar play, uma explicação curta, as fórmulas e um exercício resolvido passo a passo. Uma quinta matéria mostra onde tudo isso é usado: computação, modelos 3D e máquinas industriais.<br>
-  Um único <code>Eixo-1.1.2.exe</code>, sem instalador, sem internet e sem conta.<br>
+  Laboratório interativo de Matemática, Geometria, Física e Química para Windows e navegador, no computador e no celular, do básico ao avançado. Cada tópico tem uma animação para dar play, uma explicação curta, as fórmulas e um exercício resolvido passo a passo. Uma quinta matéria mostra onde tudo isso é usado: computação, modelos 3D e máquinas industriais.<br>
+  Um único <code>Eixo-1.2.0.exe</code>, sem instalador, sem internet e sem conta.<br>
   Pronto para baixar e usar.
 </p>
 
@@ -16,15 +16,15 @@
 
 ---
 
-> **Baixar e usar:** pegue o [Eixo-1.1.2.exe](https://github.com/ravelroot/Math-Physics-and-Chemistry-Interactive-Lab/raw/main/Eixo-1.1.2.exe) (Windows 10 e 11 de 64 bits) e abra. Não há instalador nem pedido de administrador, e funciona sem internet. Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações** e em **Executar assim mesmo**: o executável não tem assinatura digital paga.
+> **Baixar e usar:** pegue o [Eixo-1.2.0.exe](https://github.com/ravelroot/Math-Physics-and-Chemistry-Interactive-Lab/raw/main/Eixo-1.2.0.exe) (Windows 10 e 11 de 64 bits) e abra. Não há instalador nem pedido de administrador, e funciona sem internet. Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações** e em **Executar assim mesmo**: o executável não tem assinatura digital paga.
 
-> **Usar no navegador:** o mesmo conteúdo está em [ravelroot.github.io/Math-Physics-and-Chemistry-Interactive-Lab](https://ravelroot.github.io/Math-Physics-and-Chemistry-Interactive-Lab/).
+> **Usar no navegador ou no celular:** o mesmo conteúdo está em [ravelroot.github.io/Math-Physics-and-Chemistry-Interactive-Lab](https://ravelroot.github.io/Math-Physics-and-Chemistry-Interactive-Lab/). No celular, o site abre com a interface feita para o toque.
 
 > **Manual completo:** [`Manual-Eixo.pdf`](Manual-Eixo.pdf) explica a instalação, cada tela, todos os módulos e tópicos, as simulações, como escrever uma aula, a arquitetura, a segurança, a publicação no GitHub Pages e a solução de problemas (cópia em [`docs/`](docs/Manual-Eixo.pdf)).
 
 > **Banco de dados:** [`Banco-de-Dados-Eixo.pdf`](Banco-de-Dados-Eixo.pdf) mostra o que o Eixo guarda hoje e a arquitetura sugerida para perfis, histórico e turmas: diagramas, todas as tabelas com campos, tipos e chaves, consultas e migração (cópia em [`docs/`](docs/Banco-de-Dados-Eixo.pdf)).
 
-> **Versão 1.1.2 (Atual):** o menu de paletas mostra só as cores. Desde a 1.1.1, o logo é em pixel, com a mesma construção dos logos do Crivo, do Ocelo e do Rumo, e ícone do Windows nítido de 16 a 256 pixels. A interface é a da 1.1.0, no mesmo estilo do Crivo, do Grafo e do Rumo: tema claro e escuro, quatro paletas de cores, trilha de estudo em cartões com o seu progresso e um laboratório com painéis, barra de controles e barra de status.
+> **Versão 1.2.0 (Atual):** o Eixo ganhou uma versão para celular no navegador, com as três partes em uma barra embaixo, painéis e busca pensados para o toque e as simulações enquadradas na tela, em pé ou deitada. No computador, a interface é a mesma da 1.1: tema claro e escuro, quatro paletas de cores, trilha de estudo em cartões com o seu progresso e um laboratório com painéis, barra de controles e barra de status.
 
 <p align="center">
   <img src="docs/images/laboratorio.png" alt="Laboratório com a lista de simulações, uma superfície ondulada em 3D, os controles e os ajustes">
@@ -41,10 +41,11 @@
 - **Laboratório:** 48 simulações em 3D em tela cheia, dez delas calculadas em tempo real, como o pêndulo duplo, o gás e o motor de quatro cilindros.
 - **Tabela periódica:** os 118 elementos, com família, massa e período.
 - **Busca:** acha módulos, tópicos e simulações pelo nome, com ou sem acento.
-- **Progresso no seu computador:** o que você estudou e respondeu fica guardado sem conta e sem internet, e o Eixo mostra quanto já foi e onde você parou.
+- **Progresso no seu aparelho:** o que você estudou e respondeu fica guardado sem conta e sem internet, e o Eixo mostra quanto já foi e onde você parou.
 - **Tema claro e escuro:** o Eixo começa no tema do sistema, e o botão no alto troca na hora, inclusive as cores das figuras.
 - **Quatro paletas de cores**, as mesmas dos outros projetos.
-- **Interface leve:** funciona por teclado, respeita a opção de reduzir animações e se adapta de 390 a 1920 pixels.
+- **Feito também para o celular:** navegação embaixo, botões do tamanho do dedo e cada simulação enquadrada na tela, em pé ou deitada.
+- **Interface leve:** funciona por teclado e por toque, respeita a opção de reduzir animações e se adapta de 320 a 1920 pixels.
 
 <p align="center">
   <img src="docs/images/materias.png" width="49%" alt="Tela Estudar, com o progresso, as cinco matérias, os níveis e os módulos">
@@ -123,6 +124,24 @@ A lista com todos os tópicos está no [manual](Manual-Eixo.pdf).
   <img src="docs/images/figura-geometria.png" width="49%" alt="Curva desenhada por um círculo que rola dentro de outro">
   <img src="docs/images/figura-computacao.png" width="49%" alt="Busca de um número em uma árvore binária">
 </p>
+
+## No celular
+
+Abra o [site](https://ravelroot.github.io/Math-Physics-and-Chemistry-Interactive-Lab/) no navegador do celular. Não há nada para instalar.
+
+<p align="center">
+  <img src="docs/images/celular-laboratorio.png" width="24%" alt="Laboratório no celular, com a simulação no centro, os controles e as três partes embaixo">
+  <img src="docs/images/celular-ajustes.png" width="24%" alt="Ajustes da simulação abertos no celular, com a cena à vista">
+  <img src="docs/images/celular-aula.png" width="24%" alt="Aula no celular, com a figura e a explicação">
+  <img src="docs/images/celular-exercicio.png" width="24%" alt="Exercício no celular, com os filtros recolhidos">
+</p>
+
+| Gesto | Ação |
+|---|---|
+| Arrastar com um dedo | Girar a cena em 3D ou mover os pontos de uma figura |
+| Afastar ou juntar dois dedos | Aproximar ou afastar a cena do laboratório |
+| Tocar na cena | Fechar o painel aberto |
+| Botão com o olho | Deixar só a simulação na tela |
 
 ## Exercícios e calculadoras
 
@@ -233,7 +252,7 @@ A abertura lê só um índice pequeno, e cada módulo é buscado quando alguém 
 
 ### No seu computador
 
-Baixe o [Eixo-1.1.2.exe](https://github.com/ravelroot/Math-Physics-and-Chemistry-Interactive-Lab/raw/main/Eixo-1.1.2.exe) e abra com dois cliques.
+Baixe o [Eixo-1.2.0.exe](https://github.com/ravelroot/Math-Physics-and-Chemistry-Interactive-Lab/raw/main/Eixo-1.2.0.exe) e abra com dois cliques.
 
 ### Compilar a partir do código
 
@@ -243,7 +262,7 @@ Pré-requisito: **[Go](https://go.dev/dl/) 1.26** ou mais recente. O [Node.js](h
 .\scripts\compilar.ps1
 ```
 
-O script roda os testes e gera `dist\Eixo-1.1.2.exe` com o código SHA-256. Durante o desenvolvimento, dá para ver a interface sem compilar o aplicativo:
+O script roda os testes e gera `dist\Eixo-1.2.0.exe` com o código SHA-256. Durante o desenvolvimento, dá para ver a interface sem compilar o aplicativo:
 
 ```bash
 go run ./cmd/preview
@@ -280,13 +299,13 @@ O documento completo está em [`Banco-de-Dados-Eixo.pdf`](Banco-de-Dados-Eixo.pd
 ## Testes e qualidade
 
 ```bash
-npm test                                                             # 1.055 testes de conteúdo, figuras, laboratório, motor e contraste
+npm test                                                             # 1.056 testes de conteúdo, figuras, laboratório, motor e contraste
 go test ./...                                                        # arquivos embutidos, política de conteúdo e mensagens da janela
 pip install playwright && playwright install chromium
-python -m unittest tests/interface_test.py tests/banco_test.py       # 23 de interface e 7 do banco sugerido
+python -m unittest tests/interface_test.py tests/banco_test.py       # 31 de interface e 7 do banco sugerido
 ```
 
-A suíte de conteúdo lê todas as aulas, monta cada fórmula no KaTeX, desenha cada figura em vários instantes e nos limites de cada ajuste, e confere as respostas dos exercícios que têm conta automática. A de interface abre os 197 módulos e as 48 simulações num navegador de verdade, usa o play, os ajustes, os temas, as calculadoras, a busca e os exercícios, e falha se houver erro no console ou qualquer pedido para fora.
+A suíte de conteúdo lê todas as aulas, monta cada fórmula no KaTeX, desenha cada figura em vários instantes e nos limites de cada ajuste, e confere as respostas dos exercícios que têm conta automática. A de interface abre os 197 módulos e as 48 simulações num navegador de verdade, repete os módulos em tela de celular, usa o play, os ajustes, os temas, as calculadoras, a busca e os exercícios, e falha se houver erro no console ou qualquer pedido para fora.
 
 A integração contínua ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) roda tudo no Linux, compila no Windows e procura vulnerabilidades conhecidas com o `govulncheck`.
 

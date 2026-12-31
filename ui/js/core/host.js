@@ -1,6 +1,11 @@
 const native = window.chrome?.webview;
 const PATIENCE = 700;
 
+export const isApp = Boolean(native);
+export const canFullscreen = isApp || Boolean(document.fullscreenEnabled);
+export const canPop = "popover" in HTMLElement.prototype;
+export const byTouch = () => window.matchMedia("(pointer:coarse)").matches;
+
 export async function fillScreen() {
   if (!native) return;
   const resized = new Promise((done) => window.addEventListener("resize", done, { once: true }));

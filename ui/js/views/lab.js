@@ -1,15 +1,19 @@
 import { button, h, icon } from "../core/dom.js";
+import { byTouch } from "../core/host.js";
+import { clamp } from "../core/math.js";
 import { attachPointer } from "../core/pointer.js";
 import { areas, findArea } from "../content/index.js";
 import { scenes } from "../content/lab.js";
 import { createField } from "../engine/figure.js";
-import { Orbit } from "../engine/orbit.js";
+import { NARROW, Orbit, reach } from "../engine/orbit.js";
 import { derive, speech, timeline } from "../engine/scene.js";
 import { buildSpace, parseSpace } from "../engine/space.js";
 import { header } from "./header.js";
 
 const IDLE = 3.5;
 const SPIN = 0.16;
+const MOMENTS = [0, 0.25, 0.5, 0.75, 1];
+const FARTHEST = 1.45;
 
 async function modelOf({ source, sim }) {
   if (sim) return (await import("../sims/index.js")).createSim(sim);
@@ -21,16 +25,30 @@ async function modelOf({ source, sim }) {
   };
 }
 
+function measure(model) {
+  if (!model.play?.set) return reach(model.parts());
+  const start = model.play.get();
+  const sizes = MOMENTS.map((part) => {
+    model.play.set(part);
+    return reach(model.parts());
+  });
+  model.play.set(start);
+  return Math.max(...sizes);
+}
+
 export function createLabView(app, stage) {
   const camera = new Orbit({ min: 1.5, max: 60 });
   const narrow = window.matchMedia("(max-width:1080px)");
+  const upright = window.matchMedia("(orientation:portrait)");
+  const low = window.matchMedia("(max-width:1080px) and (max-height:500px)");
   const place = h("p", { class: "scene-place" });
   const title = h("h1");
   const note = h("p");
   const words = h("p", { class: "scene-words" });
   const fields = h("div", { class: "fields-list" });
   const tags = h("div", { class: "tags", "aria-hidden": "true" });
-  const counter = h("span");
+  const heading = h("strong");
+  const counter = h("span", { class: "statusbar-count" });
   const method = h("span");
   let scene = null;
   let model = null;
@@ -67,11 +85,15 @@ export function createLabView(app, stage) {
         tool("hide", "Esconder a interface (H)", () => clean(true)), sides.right.button),
       button("Mostrar a interface", () => clean(false), "restore")),
     sides.right.panel,
-    h("footer", { class: "statusbar" }, counter, method, h("span", { class: "statusbar-keys" }, "Arraste para girar, use a roda para aproximar. Espaço pausa, H esconde a interface.")));
+    h("footer", { class: "statusbar" }, heading, counter, method, h("span", { class: "statusbar-keys" }, byTouch() ? "Arraste para girar e afaste dois dedos para aproximar." : "Arraste para girar, use a roda para aproximar. Espaço pausa, H esconde a interface.")));
+
+  const span = () => camera.fit(1, stage.canvas.clientWidth || 1, stage.canvas.clientHeight || 1);
 
   function open(name, on = view.classList.contains(`no-${name}`)) {
+    const before = span();
     view.classList.toggle(`no-${name}`, !on);
     sides[name].button.setAttribute("aria-expanded", String(on));
+    if (narrow.matches) camera.zoom(Math.log(span() / before));
     if (on && narrow.matches) open(name === "left" ? "right" : "left", false);
     if (on && scene) cards[scenes.indexOf(scene)].scrollIntoView({ block: "nearest" });
   }
@@ -81,6 +103,12 @@ export function createLabView(app, stage) {
   function fit() {
     open("left", !narrow.matches);
     open("right", !narrow.matches);
+  }
+
+  function framed() {
+    const { distance } = model.view;
+    if (!upright.matches && !low.matches) return distance;
+    return clamp(camera.fit(measure(model), stage.canvas.clientWidth, stage.canvas.clientHeight), distance * (model.play?.set ? NARROW : 1), distance * FARTHEST);
   }
 
   function step(way) {
@@ -153,9 +181,10 @@ export function createLabView(app, stage) {
     scene = next;
     model = made;
     const at = scenes.indexOf(scene);
-    camera.place({ target: [0, 0, 0], ...model.view }, true);
+    camera.place({ target: [0, 0, 0], ...model.view, distance: framed() }, true);
     place.textContent = findArea(scene.area).name;
     title.textContent = scene.name;
+    heading.textContent = scene.name;
     note.textContent = scene.note;
     counter.textContent = `Simulação ${at + 1} de ${scenes.length}`;
     method.textContent = scene.sim ? "Calculada em tempo real" : "Desenhada por fórmulas";
@@ -185,6 +214,7 @@ export function createLabView(app, stage) {
     if (narrow.matches) fit();
   });
   narrow.addEventListener("change", fit);
+  upright.addEventListener("change", () => { if (model) camera.place({ distance: framed() }); });
   fit();
 
   return {
